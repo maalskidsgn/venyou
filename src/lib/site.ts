@@ -19,5 +19,5 @@ export const tracks: { src: string; artist: string; title: string }[] = [
 
 // LINE-UP 2026: Namen für den Laufband-Ticker auf der Startseite.
 export const lineup2026 = [
-  "TANJU", "KUSSI", "TOBIAS", "ROMANIC", "VALI THUN", "MIKE SLEMP", "JULI AUGUST", "FRANK RIVER", "JONAS WEHNER",
+  "TANJU", "KUSSI", "TECHNO-TOBI", "ROMANIC", "VALI THUN", "MIKE SLEMP", "JULI AUGUST", "FRANK RIVER", "JONAS WEHNER",
 ];

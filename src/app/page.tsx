@@ -28,7 +28,7 @@ export default function Home() {
         <div className="grid gap-12 md:grid-cols-12 md:items-end md:gap-10">
           <Reveal className="md:col-span-7">
             <h2 id="vision-title" className="headline text-[13vw] md:text-[7vw]">
-              Driven<br />by sound.<br />Connected<br />by <span className="text-accent">people.</span>
+              Driven<br />by <span className="text-accent">sound</span>.<br />Connected<br />by <span className="text-accent">people</span>.
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="md:col-span-5">
@@ -54,7 +54,7 @@ export default function Home() {
         <div className="grid gap-14 md:grid-cols-12">
           <Reveal className="md:col-span-6">
             <h2 id="community-title" className="headline text-6xl md:text-8xl">
-              <T k="community_head" />
+              <span className="text-accent">Join</span> the inner circle
             </h2>
             <p className="copy mt-8 max-w-md text-lg text-muted md:text-xl"><T k="community_intro" /></p>
           </Reveal>
@@ -71,27 +71,26 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            {/* Zwei gelbe Leisten: WhatsApp-Community und Newsletter */}
+            {/* Drei gelbe Leisten: WhatsApp-Community, Newsletter, E-Mail (Icons weiß) */}
             <Reveal delay={0.3}>
               <div className="mt-10 flex flex-col gap-3">
-                <a href={site.whatsappCommunity} target="_blank" rel="noreferrer"
-                  className="label flex w-full items-center justify-between gap-6 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
-                  <span className="flex items-center gap-4">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d={socialPaths.whatsapp} /></svg>
-                    <T k="community_cta" />
-                  </span>
-                  <span aria-hidden>↗</span>
+                <a href={site.whatsappCommunity} target="_blank" rel="noreferrer" className="label flex w-full items-center gap-4 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d={socialPaths.whatsapp} /></svg>
+                  <T k="community_cta" />
                 </a>
-                <a href={site.newsletterUrl} target="_blank" rel="noreferrer"
-                  className="label flex w-full items-center justify-between gap-6 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
-                  <span className="flex items-center gap-4">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="2.5" y="4.5" width="19" height="15" rx="1.5" />
-                      <path d="m3 6 9 7 9-7" />
-                    </svg>
-                    <T k="newsletter_join" />
-                  </span>
-                  <span aria-hidden>↗</span>
+                <a href={site.newsletterUrl} target="_blank" rel="noreferrer" className="label flex w-full items-center gap-4 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="3.5" width="18" height="17" rx="1.5" />
+                    <path d="M7 8.5h10M7 12h10M7 15.5h6" />
+                  </svg>
+                  <T k="newsletter_join" />
+                </a>
+                <a href={`mailto:${site.contactEmail}`} className="label flex w-full items-center gap-4 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2.5" y="4.5" width="19" height="15" rx="1.5" />
+                    <path d="m3 6 9 7 9-7" />
+                  </svg>
+                  <T k="email_cta" />
                 </a>
               </div>
             </Reveal>
@@ -105,7 +104,7 @@ export default function Home() {
           <Reveal className="md:col-span-5">
             <p className="label text-muted"><T k="playlist" /></p>
             <h2 id="playlist-title" className="headline mt-6 text-6xl md:text-7xl">
-              <T k="playlist_head" />
+              <span className="text-accent">Sound</span> of VENYOU
             </h2>
             <p className="copy mt-8 max-w-md text-lg text-muted md:text-xl"><T k="playlist_text" /></p>
           </Reveal>

@@ -53,10 +53,10 @@ export default function MobileMenu() {
               <div>
                 <p className="label text-muted">{t("contact")}</p>
                 <a href={`mailto:${site.contactEmail}`} className="label mt-1 block">{site.contactEmail}</a>
-                <a href={site.whatsappCommunity} target="_blank" rel="noreferrer" className="label mt-3 block text-accent">{t("community_cta")} ↗</a>
+                <a href={site.whatsappCommunity} target="_blank" rel="noreferrer" className="label mt-3 block text-accent">{t("community_cta")}</a>
                 <SocialLinks className="mt-5 gap-5" />
               </div>
-              <Cross className="h-6 w-auto" />
+              <Cross className="h-9 w-auto" />
             </motion.div>
           </motion.div>
         )}

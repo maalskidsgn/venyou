@@ -45,7 +45,7 @@ export default function Hero() {
           <Logo className="w-[70vw] md:w-[46vw]" />
         </motion.h1>
       </div>
-      <Cross variant="accent" className="absolute bottom-10 right-6 h-7 w-auto md:right-12" />
+      <Cross variant="accent" className="absolute bottom-10 right-6 h-10 w-auto md:right-12 md:h-12" />
     </section>
   );
 }

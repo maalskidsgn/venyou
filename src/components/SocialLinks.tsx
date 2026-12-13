@@ -15,10 +15,10 @@ const items: { name: string; href: string; icon: keyof typeof socialPaths }[] = 
   { name: "WhatsApp Community", href: site.whatsappCommunity, icon: "whatsapp" },
 ];
 
-export default function SocialLinks({ className = "gap-5", size = 20 }: { className?: string; size?: number }) {
+export default function SocialLinks({ className = "gap-5", size = 20, only }: { className?: string; size?: number; only?: (keyof typeof socialPaths)[] }) {
   return (
     <ul className={`flex items-center ${className}`}>
-      {items.map((it) => (
+      {items.filter((it) => !only || only.includes(it.icon)).map((it) => (
         <li key={it.icon}>
           <a href={it.href} target="_blank" rel="noreferrer" aria-label={it.name} title={it.name}
             className="block text-muted transition duration-500 hover:text-accent">
