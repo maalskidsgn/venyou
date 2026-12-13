@@ -4,13 +4,43 @@ import { Cross } from "./Logo";
 import SocialLinks from "./SocialLinks";
 import { site } from "@/lib/site";
 import { T } from "./Locale";
+import BrandPattern from "./BrandPattern";
 
 export default function Footer() {
   return (
     <footer className="px-6 pb-10 md:px-12">
       {/* CONTACT: E-Mail mittig, links Social Media (Instagram, WhatsApp), rechts Musik (Spotify, SoundCloud) */}
-      <section id="contact" aria-labelledby="contact-title" className="scroll-mt-20 border-t border-line pt-20 md:pt-28">
+      <section id="contact" aria-labelledby="contact-title" className="relative scroll-mt-20 overflow-hidden border-t border-line pt-20 md:pt-28">
         <h2 id="contact-title" className="sr-only"><T k="contact" /></h2>
+        <BrandPattern className="-right-[30vw] -top-[2vw] hidden w-[64vw] opacity-90 md:block" rotate={-90} strength={22} />
+
+        {/* WORK WITH US: Partner, Sponsoren, Brands, Locations → office@ */}
+        <div className="relative grid gap-12 md:grid-cols-12 md:gap-10 lg:max-w-[78%]">
+          <Reveal className="md:col-span-5">
+            <h3 className="headline text-6xl md:text-7xl">
+              <span className="text-accent">Become</span><br />a partner
+            </h3>
+            <p className="copy mt-8 max-w-md text-lg text-muted md:text-xl"><T k="work_intro" /></p>
+            <a href={`mailto:${site.contactEmail}?subject=Partnership%20VENYOU`}
+              className="label mt-10 inline-flex items-center gap-3 bg-accent px-6 py-4 text-accent-ink transition hover:bg-fg">
+              <T k="work_head" /> · {site.contactEmail}
+            </a>
+          </Reveal>
+          <ul className="grid gap-px self-end border-y border-line md:col-span-7">
+            {([["work1_t", "work1_d"], ["work2_t", "work2_d"], ["work3_t", "work3_d"], ["work4_t", "work4_d"]] as const).map(([tk, dk], i) => (
+              <li key={tk} className={i ? "border-t border-line" : ""}>
+                <Reveal delay={i * 0.06}>
+                  <div className="grid gap-2 py-6 md:grid-cols-[13rem_1fr] md:gap-8">
+                    <p className="label text-accent"><T k={tk} /></p>
+                    <p className="copy text-base text-fg/85 md:text-lg"><T k={dk} /></p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="relative mt-24 border-t border-line pt-16 md:mt-32 md:pt-20" aria-hidden />
         <Reveal>
           <div className="flex flex-col items-center gap-8 md:flex-row md:justify-center md:gap-10">
             <SocialLinks only={["instagram", "whatsapp"]} size={26} className="hidden gap-8 md:flex" />

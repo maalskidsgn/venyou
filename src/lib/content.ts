@@ -22,13 +22,29 @@ export const hero: HeroItem[] = [
   { type: "video", src: "/content/hero/hero-crowd-hands.mp4", poster: "/content/hero/hero-crowd-hands.webp" },
 ];
 
-// Desktop: drei Panels nebeneinander, jedes ist eine eigene Diashow (dunklere Fotos).
-// Die Panels wechseln zeitversetzt. Reihenfolge innerhalb einer Liste = Reihenfolge im Panel.
+// Desktop-Hero: Fotostreifen nebeneinander, das Foto unter der Maus wird fließend breit (dunkle Fotos, ähnliches Grading).
 const f = (name: string) => `/content/fotos/${name}.webp`;
-export const heroDesktopColumns: string[][] = [
-  [f("venyouhotelvelo-54"), f("de6a9575"), f("venyouhotelvelo-86"), f("tanju-flashy-look-2"), f("venyouhotelvelo-103")],
-  [f("tanju-prst-2-bw-ausschnitt"), f("venyouhotelvelo-91"), f("de6a9710"), f("venyouhotelvelo-92"), f("venyou-community-event")],
-  [f("tanju-flashy-look-3"), f("venyouhotelvelo-87"), f("de6a9604"), f("venyouhotelvelo-80"), f("venyouhotelvelo-98"), f("venyouhotelvelo-46")],
+export const heroDesktopPhotos: string[] = [
+  f("tanju-flashy-look-3"), f("venyouhotelvelo-87"), f("de6a9575"), f("venyouhotelvelo-54"), f("tanju-prst-2-bw-ausschnitt"),
+  f("venyouhotelvelo-91"), f("de6a9604"), f("venyouhotelvelo-86"), f("venyou-community-event"), f("venyouhotelvelo-98"),
+];
+
+// Archiv: bisherige VENYOU-Events mit Plakat. Neues Event oben ergänzen.
+export type ArchiveEvent = { date: string; title: string; venue: string; city: string; poster: string };
+export const archive: ArchiveEvent[] = [
+  { date: "24.07.2026", title: "W2 Club", venue: "W2 Club", city: "Münster", poster: "/content/archive/2026-07-24-w2-muenster.webp" },
+  { date: "18.07.2026", title: "Open Air am Donaukanal #2", venue: "Donaukanal", city: "Wien", poster: "/content/archive/2026-07-18-donaukanal.webp" },
+  { date: "06.06.2026", title: "Open Air am Donaukanal", venue: "Donaukanal", city: "Wien", poster: "/content/archive/2026-06-06-donaukanal.webp" },
+  { date: "23.05.2026", title: "Launch · Hotel Velo", venue: "Hotel Velo", city: "Quakenbrück", poster: "/content/archive/2026-05-23-hotel-velo.webp" },
+];
+
+// Prior Venues: beim Drüberfahren erscheint das Foto am Mauszeiger.
+export type Venue = { name: string; city: string; photo: string };
+export const priorVenues: Venue[] = [
+  { name: "Hotel Velo", city: "Quakenbrück", photo: f("venyouhotelvelo-84") },
+  { name: "PRST Club", city: "Wien", photo: f("tanju-prst-2-bw") },
+  { name: "Donaukanal", city: "Wien", photo: f("de6a9665") },
+  { name: "W2 Club", city: "Münster", photo: "/content/archive/2026-07-24-w2-muenster.webp" },
 ];
 
 // Impressions: Kapitel mit Fotos im gleichen Look, Videos getrennt unter "Reels".

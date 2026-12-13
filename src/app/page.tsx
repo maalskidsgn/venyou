@@ -2,14 +2,16 @@ import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import LineupTicker from "@/components/LineupTicker";
 import ImpressionsGallery from "@/components/ImpressionsGallery";
+import Archive from "@/components/Archive";
+import BrandPattern from "@/components/BrandPattern";
 import SpotifyPlayer from "@/components/SpotifyPlayer";
 import { socialPaths } from "@/components/SocialLinks";
 import { T } from "@/components/Locale";
-import { impressionChapters } from "@/lib/content";
+import { impressionChapters, archive, priorVenues } from "@/lib/content";
 import { site } from "@/lib/site";
 
 // Startseite als One-Pager:
-// Hero · Vision · Line-up-Ticker · Fotogalerie · Community · Spotify · Contact · (Footer im Layout)
+// Hero · Vision · Line-up-Ticker · Fotogalerie · Archiv (Plakate + Prior Venues) · Community · Spotify · Contact · (Footer im Layout)
 // Texte: src/lib/i18n.ts · Links: src/lib/site.ts · Fotos/Videos: src/lib/content.ts
 export default function Home() {
   const perks = [
@@ -49,9 +51,13 @@ export default function Home() {
         <ImpressionsGallery chapters={impressionChapters} />
       </section>
 
+      {/* ARCHIV: Plakate + Prior Venues */}
+      <Archive events={archive} venues={priorVenues} />
+
       {/* COMMUNITY */}
-      <section id="community" aria-labelledby="community-title" className="scroll-mt-20 border-t border-line px-6 py-24 md:px-12 md:py-36">
-        <div className="grid gap-14 md:grid-cols-12">
+      <section id="community" aria-labelledby="community-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
+        <BrandPattern className="-bottom-[6vw] -left-[18vw] w-[70vw] opacity-[0.07] md:w-[48vw]" strength={26} />
+        <div className="relative grid gap-14 md:grid-cols-12">
           <Reveal className="md:col-span-6">
             <h2 id="community-title" className="headline text-6xl md:text-8xl">
               <span className="text-accent">Join</span> the inner circle

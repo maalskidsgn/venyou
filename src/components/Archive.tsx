@@ -1,0 +1,106 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Reveal from "./Reveal";
+import { T } from "./Locale";
+import BrandPattern from "./BrandPattern";
+import type { ArchiveEvent, Venue } from "@/lib/content";
+
+// ARCHIVE: Plakate aller bisherigen Events (kippen leicht mit der Maus) + Prior Venues (Foto folgt dem Mauszeiger).
+// Inhalte: src/lib/content.ts (archive, priorVenues)
+export default function Archive({ events, venues }: { events: ArchiveEvent[]; venues: Venue[] }) {
+  return (
+    <section id="archive" aria-labelledby="archive-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
+      {/* Kreuz-Kette angeschnitten am rechten Rand, wie im Pitch-Deck */}
+      <BrandPattern className="-right-[22vw] top-10 hidden w-[60vw] opacity-90 lg:block" rotate={90} />
+
+      <div className="relative">
+        <Reveal>
+          <h2 id="archive-title" className="headline text-6xl text-accent md:text-8xl"><T k="archive_head" /></h2>
+          <p className="copy mt-6 max-w-xl text-lg text-muted md:text-xl"><T k="archive_intro" /></p>
+        </Reveal>
+
+        <ul className="mt-14 grid grid-cols-2 gap-4 md:mt-20 md:grid-cols-4 md:gap-6 lg:max-w-[76%]">
+          {events.map((e, i) => (
+            <li key={e.poster}>
+              <Reveal delay={i * 0.08}>
+                <Poster e={e} />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+
+        <PriorVenues venues={venues} />
+      </div>
+    </section>
+  );
+}
+
+function Poster({ e }: { e: ArchiveEvent }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onMove = (ev: React.PointerEvent) => {
+    const el = ref.current; if (!el || ev.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg) scale(1.02)`;
+  };
+  const reset = () => { if (ref.current) ref.current.style.transform = ""; };
+  return (
+    <figure>
+      <div ref={ref} onPointerMove={onMove} onPointerLeave={reset}
+        className="relative aspect-[4/5] overflow-hidden bg-white/5 transition-transform duration-500 ease-out will-change-transform">
+        <img src={e.poster} alt={`Plakat ${e.title}, ${e.date}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+      </div>
+      <figcaption className="mt-4">
+        <p className="label text-accent">{e.date}</p>
+        <p className="copy mt-1 text-base md:text-lg">{e.venue}</p>
+        <p className="label mt-1 text-muted">{e.city}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+function PriorVenues({ venues }: { venues: Venue[] }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const float = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+
+  // Foto folgt dem Mauszeiger mit leichter Verzögerung (nur Desktop)
+  useEffect(() => {
+    const el = wrap.current, fl = float.current; if (!el || !fl) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; };
+    const tick = () => { x += (tx - x) * 0.15; y += (ty - y) * 0.15; fl.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`; raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    el.addEventListener("pointermove", move);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); };
+  }, []);
+
+  return (
+    <div ref={wrap} className="relative mt-24 md:mt-32" onPointerLeave={() => setActive(null)}>
+      <Reveal><h3 className="label text-accent"><T k="venues_head" /></h3></Reveal>
+      <ul className="mt-6 border-t border-line">
+        {venues.map((v, i) => (
+          <li key={v.name} onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
+            className="group flex items-center justify-between gap-6 border-b border-line py-5 md:py-7">
+            <div className="flex items-center gap-5">
+              {/* Handy: kleines Foto direkt in der Zeile */}
+              <img src={v.photo} alt="" aria-hidden="true" loading="lazy" className="h-14 w-11 shrink-0 object-cover md:hidden" />
+              <span className={`copy text-3xl transition duration-500 md:text-6xl ${active === null || active === i ? "text-fg" : "text-fg/25"}`}>{v.name}</span>
+            </div>
+            <span className="label text-muted">{v.city}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="label mt-8 text-muted"><T k="venues_next" /></p>
+
+      {/* schwebendes Foto (Desktop) */}
+      <div ref={float} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 hidden md:block">
+        {venues.map((v, i) => (
+          <img key={v.name} src={v.photo} alt="" loading="lazy"
+            className="absolute left-0 top-0 h-[300px] w-[240px] -translate-x-1/2 -translate-y-1/2 object-cover transition duration-500"
+            style={{ opacity: active === i ? 1 : 0, transform: `translate(-50%, -50%) scale(${active === i ? 1 : 0.9})` }} />
+        ))}
+      </div>
+    </div>
+  );
+}

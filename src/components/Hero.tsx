@@ -1,19 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo, Cross } from "./Logo";
-import { hero, heroDesktopColumns, type HeroItem } from "@/lib/content";
+import { hero, heroDesktopPhotos, type HeroItem } from "@/lib/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const PHOTO_MS = 6000; // so lange steht ein Foto, bevor weich gewechselt wird
 const VIDEO_MS = 6000; // Länge des Hero-Clips (nur Handy)
 const FADE_S = 1.6; // Dauer der Überblendung
 const ZOOM_FROM = 1.15; // Startzoom der Fotos, zoomt langsam auf 1 heraus
-const DESKTOP_OFFSET_MS = 2300; // Versatz zwischen den drei Desktop-Panels
-const HERO_DESKTOP_SLIDES = false; // true = drei Diashows auf dem Desktop, false = schwarz
 
-// Hero (Inhalte: src/lib/content.ts → hero)
-// Desktop: drei Panels mit eigener Diashow, zeitversetzt. Handy: Video + Fotos. Fotos zoomen jeweils langsam heraus.
+// Hero (Inhalte: src/lib/content.ts → hero / heroDesktopPhotos)
+// Desktop: Fotostreifen nebeneinander, das Foto unter der Maus wird fließend breit (Logo steht oben im Header).
+// Handy: Video + Fotos im Wechsel, mit großem Logo.
 export default function Hero() {
   const [desktop, setDesktop] = useState<boolean | null>(null);
 
@@ -27,26 +26,64 @@ export default function Hero() {
 
   return (
     <section className="h-screen-safe relative overflow-hidden bg-bg" aria-label="VENYOU">
-      {/* Desktop: vorerst nur schwarzer Hintergrund mit Logo. Diashow wieder an: HERO_DESKTOP_SLIDES = true */}
-      {desktop === true && HERO_DESKTOP_SLIDES && (
-        <div className="absolute inset-0 flex gap-[2px]">
-          {heroDesktopColumns.map((col, n) => (
-            <motion.div key={n} className="relative h-full flex-1 overflow-hidden"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.8, delay: 0.2 + n * 0.35, ease }}>
-              <Slideshow items={col.map((src) => ({ type: "image" as const, src }))} startDelay={n * DESKTOP_OFFSET_MS} />
+      <h1 className="sr-only">VENYOU – Driven by sound. Connected by people.</h1>
+      {desktop === true && <MouseStrips photos={heroDesktopPhotos} />}
+      {desktop === false && (
+        <>
+          <Slideshow items={hero} />
+          <div className="hero-shade pointer-events-none absolute inset-0" />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.6, ease }}>
+              <Logo className="w-[70vw]" />
             </motion.div>
-          ))}
-        </div>
+          </div>
+        </>
       )}
-      {desktop === false && <Slideshow items={hero} />}
-      <div className="hero-shade pointer-events-none absolute inset-0" />
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.6, ease }}>
-          <Logo className="w-[70vw] md:w-[46vw]" />
-        </motion.h1>
-      </div>
-      <Cross variant="accent" className="absolute bottom-10 right-6 h-10 w-auto md:right-12 md:h-12" />
+      <Cross variant="accent" className="pointer-events-none absolute bottom-10 right-6 z-10 h-10 w-auto md:right-12 md:h-12" />
     </section>
+  );
+}
+
+// Fotostreifen wie bei Circo Loco: Breite folgt fließend der Maus. Ohne Maus wandert der Fokus langsam von selbst.
+function MouseStrips({ photos }: { photos: string[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const items = [...el.children] as HTMLElement[];
+    const imgs = items.map((it) => it.querySelector("img") as HTMLImageElement);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const n = items.length, SIGMA = 0.11, AMP = 7;
+    let target = 0.5, cur = 0.5, hover = false, t0 = performance.now(), raf = 0;
+    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); target = (e.clientX - r.left) / r.width; hover = true; };
+    const leave = () => { hover = false; };
+    const tick = (t: number) => {
+      if (!hover) target = 0.5 + 0.42 * Math.sin((t - t0) / 5200); // langsames Wandern ohne Maus
+      cur += (target - cur) * (reduce ? 1 : 0.07);
+      let max = 0; const w: number[] = [];
+      for (let i = 0; i < n; i++) { const d = (i + 0.5) / n - cur; const v = 1 + AMP * Math.exp(-(d * d) / (2 * SIGMA * SIGMA)); w.push(v); max = Math.max(max, v); }
+      for (let i = 0; i < n; i++) {
+        items[i].style.flexGrow = w[i].toFixed(3);
+        const k = (w[i] - 1) / (max - 1 || 1); // 0 = schmal, 1 = im Fokus
+        imgs[i].style.filter = `grayscale(${(0.6 * (1 - k)).toFixed(2)}) brightness(${(0.35 + 0.65 * k).toFixed(2)})`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
+  }, []);
+
+  return (
+    <motion.div ref={box} className="absolute inset-x-0 bottom-0 top-[72px] flex gap-[2px]"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6, ease }}>
+      {photos.map((src, i) => (
+        <div key={src} className="relative h-full min-w-0 overflow-hidden" style={{ flex: "1 1 0" }}>
+          <img src={src} alt="" aria-hidden="true" loading={i < 5 ? "eager" : "lazy"} decoding="async" draggable={false}
+            className="absolute inset-0 h-full w-full object-cover" />
+        </div>
+      ))}
+    </motion.div>
   );
 }
 
