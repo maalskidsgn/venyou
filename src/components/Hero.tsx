@@ -26,7 +26,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative h-[100svh] overflow-hidden bg-bg" aria-label="VENYOU">
+    <section className="h-screen-safe relative overflow-hidden bg-bg" aria-label="VENYOU">
       {/* Desktop: vorerst nur schwarzer Hintergrund mit Logo. Diashow wieder an: HERO_DESKTOP_SLIDES = true */}
       {desktop === true && HERO_DESKTOP_SLIDES && (
         <div className="absolute inset-0 flex gap-[2px]">
@@ -39,7 +39,7 @@ export default function Hero() {
         </div>
       )}
       {desktop === false && <Slideshow items={hero} />}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-black/20 to-black/40" />
+      <div className="hero-shade pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.6, ease }}>
           <Logo className="w-[70vw] md:w-[46vw]" />

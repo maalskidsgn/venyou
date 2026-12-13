@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useT } from "./Locale";
 import { tracks } from "@/lib/site";
+import IconSwap from "./IconSwap";
 
 const KEY = "venyou-sound";
 const VOLUME = 0.5;
@@ -80,7 +81,7 @@ export default function SoundToggle() {
                   transition={on ? { duration: 1.2 + i * 0.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }} />
               ))}
             </span>
-            <span>{on ? t("sound_on") : t("sound_off")}</span>
+            <IconSwap k={on ? "on" : "off"}><span className="whitespace-nowrap">{on ? t("sound_on") : t("sound_off")}</span></IconSwap>
           </button>
           {multi && on && (
             <button onClick={next} aria-label="Nächster Track" className="opacity-80 transition hover:opacity-100">→</button>

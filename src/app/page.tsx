@@ -79,14 +79,14 @@ export default function Home() {
                   <T k="community_cta" />
                 </a>
                 <a href={site.newsletterUrl} target="_blank" rel="noreferrer" className="label flex w-full items-center gap-4 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="3" y="3.5" width="18" height="17" rx="1.5" />
                     <path d="M7 8.5h10M7 12h10M7 15.5h6" />
                   </svg>
                   <T k="newsletter_join" />
                 </a>
                 <a href={`mailto:${site.contactEmail}`} className="label flex w-full items-center gap-4 bg-accent px-8 py-5 text-accent-ink transition duration-500 hover:opacity-85">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
                     <rect x="2.5" y="4.5" width="19" height="15" rx="1.5" />
                     <path d="m3 6 9 7 9-7" />
                   </svg>

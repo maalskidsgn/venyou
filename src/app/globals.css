@@ -16,12 +16,22 @@
 }
 
 :root {
-  --bg: #0a0a0a;
-  --fg: #ffffff;
-  --muted: #8a8a8a;
-  --line: rgba(255, 255, 255, 0.14);
-  --accent: #fec91a;
-  --accent-ink: #0a0a0a;
+  /* Marke: eckig. Ein Radius für alles, damit nirgends Rundungen entstehen. */
+  --radius: 0px;
+
+  /* Farben in OKLCH (gleiches Aussehen wie vorher: #0a0a0a, #fff, #8a8a8a, #fec91a) */
+  --bg: oklch(0.145 0 0);          /* Seite, dunkelste Fläche (kein reines Schwarz) */
+  --surface-1: oklch(0.18 0 0);    /* erhöht: Buttons, Karten */
+  --surface-2: oklch(0.21 0 0);    /* noch höher: Menü, Vollbild */
+  --edge: inset 0 1px 0 oklch(1 0 0 / 0.06); /* feine helle Oberkante auf erhöhten Flächen */
+  --fg: oklch(1 0 0);
+  --muted: oklch(0.633 0 0);       /* Kontrast auf --bg: 5,7:1 */
+  --accent: oklch(0.859 0.171 88.8);
+  --accent-ink: oklch(0.145 0 0);  /* Text auf Gelb: 12,8:1 */
+
+  /* Rahmen und Trennlinien: halbtransparent, passen sich jeder Fläche an */
+  --line: oklch(1 0 0 / 0.12);
+  --line-strong: oklch(1 0 0 / 0.2);
 }
 
 @theme inline {
@@ -29,6 +39,9 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --font-sans: "Novatica", var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
@@ -60,3 +73,22 @@ body { background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialia
 /* Horizontaler Slider ohne sichtbare Scrollbar */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Erhöhte Flächen (Tiefe im Dunkeln über Helligkeit statt Schatten) */
+.surface-1 { background-color: var(--surface-1); box-shadow: var(--edge); border-radius: var(--radius); }
+.surface-2 { background-color: var(--surface-2); box-shadow: var(--edge); }
+
+/* Abdunklung über dem Hero, Verlauf in OKLCH */
+.hero-shade { background: linear-gradient(in oklch to top, var(--bg), oklch(0 0 0 / 0.2) 50%, oklch(0 0 0 / 0.4)); }
+
+/* Volle Höhen: vh als Rückfall für alte Browser, dann svh/dvh */
+.h-screen-safe { height: 100vh; height: 100svh; }
+.h-gallery { height: 76vh; height: 76svh; }
+.h-lightbox { height: 88vh; height: 88dvh; }
+.h-slide { height: 62vh; height: 62svh; }
+@media (min-width: 768px) { .h-slide { height: 74vh; height: 74svh; } }
+
+/* Waagerechte Leisten: weicher Rand nur auf der Seite, an der noch Inhalt kommt */
+.fade-x-end { mask-image: linear-gradient(to right, #000 90%, transparent); }
+.fade-x-start { mask-image: linear-gradient(to right, transparent, #000 10%); }
+.fade-x-both { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }

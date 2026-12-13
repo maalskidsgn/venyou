@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import type { Chapter, Media } from "@/lib/content";
 import MediaSlider from "./MediaSlider";
+import { useEdgeFade } from "@/lib/useEdgeFade";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const GAP = 8;
@@ -16,6 +17,8 @@ export default function ImpressionsGallery({ chapters }: { chapters: Chapter[] }
   const [desktop, setDesktop] = useState<boolean | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const chapter = chapters[ci];
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const tabsFade = useEdgeFade(tabsRef);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -28,7 +31,7 @@ export default function ImpressionsGallery({ chapters }: { chapters: Chapter[] }
   return (
     <div>
       {/* Kapitel-Tabs */}
-      <div className="no-scrollbar mb-10 flex gap-8 overflow-x-auto px-6 md:mb-14 md:gap-12 md:px-12" role="tablist" aria-label="Impressions">
+      <div ref={tabsRef} className={`no-scrollbar mb-10 flex gap-8 overflow-x-auto px-6 md:mb-14 md:gap-12 md:px-12 ${tabsFade}`} role="tablist" aria-label="Impressions">
         {chapters.map((c, i) => (
           <button key={c.id} role="tab" aria-selected={i === ci} onClick={() => setCi(i)}
             className={`group flex shrink-0 items-baseline gap-3 pb-2 transition duration-500 ${i === ci ? "text-fg" : "text-muted hover:text-fg"}`}>
@@ -73,7 +76,7 @@ function Accordion({ items, onOpen }: { items: Media[]; onOpen: (i: number) => v
 
   return (
     <div className="px-12">
-    <div ref={box} className="flex h-[76vh] max-h-[820px] min-h-[480px]" style={{ gap: GAP }}>
+    <div ref={box} className="h-gallery flex max-h-[820px] min-h-[480px]" style={{ gap: GAP }}>
       {items.map((m, i) => {
         const on = i === active;
         return (
@@ -130,9 +133,9 @@ function Lightbox({ items, index, onIndex, onClose }: { items: Media[]; index: n
 
   const m = items[index];
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95" role="dialog" aria-modal="true" aria-label="Bild im Vollbild" onClick={onClose}>
+    <div className="surface-2 fixed inset-0 z-[80] flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Bild im Vollbild" onClick={onClose}>
       <AnimatePresence mode="wait">
-        <motion.div key={m.src} className="flex h-[88vh] max-w-[88vw] items-center justify-center"
+        <motion.div key={m.src} className="h-lightbox flex max-w-[88vw] items-center justify-center"
           initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}
           onClick={(e) => e.stopPropagation()}>
           {m.type === "video" ? (
@@ -145,9 +148,9 @@ function Lightbox({ items, index, onIndex, onClose }: { items: Media[]; index: n
       <span className="label absolute left-8 top-8 text-muted">{String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</span>
       <button onClick={onClose} aria-label="Schließen" className="label absolute right-8 top-8 transition hover:text-accent">Close ✕</button>
       <button onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Vorheriges Bild"
-        className="label absolute left-8 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center border border-line transition hover:border-accent hover:text-accent">←</button>
+        className="label absolute left-8 top-1/2 surface-1 flex h-12 w-12 -translate-y-1/2 items-center justify-center border border-line-strong transition hover:border-accent hover:text-accent">←</button>
       <button onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Nächstes Bild"
-        className="label absolute right-8 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center border border-line transition hover:border-accent hover:text-accent">→</button>
+        className="label absolute right-8 top-1/2 surface-1 flex h-12 w-12 -translate-y-1/2 items-center justify-center border border-line-strong transition hover:border-accent hover:text-accent">→</button>
     </div>
   );
 }

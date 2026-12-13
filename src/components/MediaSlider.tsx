@@ -32,6 +32,9 @@ export default function MediaSlider({ items }: { items: Media[] }) {
     return () => io.disconnect();
   }, [items]);
 
+  // Weicher Rand nur dort, wo noch Bilder kommen
+  const fade = edges.start && edges.end ? "" : edges.start ? "fade-x-end" : edges.end ? "fade-x-start" : "fade-x-both";
+
   const step = (dir: 1 | -1) => {
     const el = track.current; if (!el) return;
     el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
@@ -58,9 +61,9 @@ export default function MediaSlider({ items }: { items: Media[] }) {
       <div ref={track} onScroll={onScroll} tabIndex={0} role="region" aria-label="Impressions: Fotos und Videos, seitlich wischen"
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerLeave={endDrag}
         data-lenis-prevent
-        className="no-scrollbar flex cursor-grab select-none snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-6 outline-none active:cursor-grabbing md:gap-5 md:px-12">
+        className={`no-scrollbar flex cursor-grab select-none snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-6 outline-none active:cursor-grabbing md:gap-5 md:px-12 ${fade}`}>
         {items.map((m, i) => (
-          <figure key={m.src} className="relative h-[62svh] max-h-[780px] shrink-0 snap-center md:h-[74vh]"
+          <figure key={m.src} className="h-slide relative max-h-[780px] shrink-0 snap-center"
             style={{ aspectRatio: `${m.w} / ${m.h}` }}>
             {m.type === "video" ? (
               <video src={m.src} poster={m.poster} muted loop playsInline preload="none"
@@ -82,7 +85,7 @@ export default function MediaSlider({ items }: { items: Media[] }) {
           {([-1, 1] as const).map((dir) => (
             <button key={dir} onClick={() => step(dir)} disabled={dir < 0 ? edges.start : edges.end}
               aria-label={dir < 0 ? "Zurück" : "Weiter"}
-              className="label flex h-11 w-11 items-center justify-center border border-line transition hover:border-accent hover:text-accent disabled:opacity-30 disabled:hover:border-line disabled:hover:text-fg">
+              className="surface-1 label flex h-11 w-11 items-center justify-center border border-line-strong transition hover:border-accent hover:text-accent disabled:opacity-30 disabled:hover:border-line-strong disabled:hover:text-fg">
               {dir < 0 ? "←" : "→"}
             </button>
           ))}

@@ -10,6 +10,7 @@ import { LangSwitch, useT } from "./Locale";
 import { site } from "@/lib/site";
 import SocialLinks from "./SocialLinks";
 import { navItems as items } from "@/lib/nav";
+import IconSwap from "./IconSwap";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -25,20 +26,31 @@ export default function MobileMenu() {
 
   return (
     <div className="md:hidden">
-      <button onClick={() => setOpen(true)} aria-label={t("menu_open")} className="relative flex h-10 w-10 items-center justify-center">
-        <span className="absolute h-[1.5px] w-6 -translate-y-1 bg-fg" /><span className="absolute h-[1.5px] w-6 translate-y-1 bg-fg" />
-      </button>
+      {/* Platzhalter im Header; der eigentliche Menü-Button liegt fixiert über dem Overlay (siehe unten) */}
+      <div className="h-10 w-10" aria-hidden />
+
+      {/* Ein Button für Öffnen und Schließen: Burger und X wechseln weich (IconSwap) */}
+      {mounted && createPortal(
+        <button onClick={() => setOpen((o) => !o)} aria-label={open ? t("menu_close") : t("menu_open")} aria-expanded={open}
+          className="fixed right-6 top-5 z-[70] flex h-10 w-10 items-center justify-center md:hidden">
+          <IconSwap k={open ? "close" : "menu"}>
+            <span className="relative block h-6 w-6">
+              {open ? (
+                <><span className="absolute left-0 top-1/2 h-[1.5px] w-6 rotate-45 bg-fg" /><span className="absolute left-0 top-1/2 h-[1.5px] w-6 -rotate-45 bg-fg" /></>
+              ) : (
+                <><span className="absolute left-0 top-1/2 h-[1.5px] w-6 -translate-y-1 bg-fg" /><span className="absolute left-0 top-1/2 h-[1.5px] w-6 translate-y-1 bg-fg" /></>
+              )}
+            </span>
+          </IconSwap>
+        </button>, document.body)}
 
       {mounted && createPortal(<AnimatePresence>
         {open && (
           <motion.div key="menu" initial={{ clipPath: "inset(0 0 100% 0)" }} animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 0.8, ease }}
-            className="fixed inset-0 z-[60] flex flex-col justify-between bg-bg px-6 pb-10 pt-28">
-            <div className="absolute inset-x-6 top-5 flex items-center justify-between">
+            className="surface-2 fixed inset-0 z-[60] flex flex-col justify-between px-6 pb-10 pt-28">
+            <div className="absolute inset-x-6 top-5 flex h-10 items-center">
               <LangSwitch />
-              <button onClick={() => setOpen(false)} aria-label={t("menu_close")} className="flex h-10 w-10 items-center justify-center">
-                <span className="absolute h-[1.5px] w-6 rotate-45 bg-fg" /><span className="absolute h-[1.5px] w-6 -rotate-45 bg-fg" />
-              </button>
             </div>
             <nav className="flex flex-col gap-2">
               {items.map(([k, id], i) => (
