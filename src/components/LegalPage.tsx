@@ -11,7 +11,7 @@ export default function LegalPage({ doc }: { doc: Record<Locale, LegalDoc> }) {
   return (
     <main className="px-6 pb-24 pt-28 md:px-10">
       <Reveal>
-        <h1 className="headline text-6xl text-accent md:text-8xl">{d.title}</h1>
+        <h1 className="headline text-[11vw] text-accent md:text-8xl">{d.title}</h1>
         {d.intro && <p className="copy mt-8 max-w-2xl text-lg text-muted md:text-xl">{d.intro}</p>}
       </Reveal>
       <div className="mt-16 max-w-3xl space-y-12">
