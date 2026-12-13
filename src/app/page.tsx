@@ -1,11 +1,11 @@
 import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import LineupTicker from "@/components/LineupTicker";
-import MediaSlider from "@/components/MediaSlider";
+import ImpressionsGallery from "@/components/ImpressionsGallery";
 import SpotifyPlayer from "@/components/SpotifyPlayer";
 import { socialPaths } from "@/components/SocialLinks";
 import { T } from "@/components/Locale";
-import { impressions } from "@/lib/content";
+import { impressionChapters } from "@/lib/content";
 import { site } from "@/lib/site";
 
 // Startseite als One-Pager:
@@ -46,7 +46,7 @@ export default function Home() {
       {/* FOTOGALERIE */}
       <section id="impressions" aria-labelledby="gallery-title" className="scroll-mt-20 py-24 md:py-32">
         <h2 id="gallery-title" className="sr-only"><T k="gallery" /></h2>
-        <MediaSlider items={impressions} />
+        <ImpressionsGallery chapters={impressionChapters} />
       </section>
 
       {/* COMMUNITY */}
