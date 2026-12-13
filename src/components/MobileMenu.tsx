@@ -56,7 +56,7 @@ export default function MobileMenu() {
               {items.map(([k, id], i) => (
                 <motion.div key={k} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
                   transition={{ delay: 0.25 + i * 0.07, duration: 0.8, ease }}>
-                  <ScrollLink id={id} onNavigate={() => setOpen(false)} className="headline block py-2 text-[13vw] leading-none active:text-accent">{t(k)}</ScrollLink>
+                  <ScrollLink id={id} onNavigate={() => setOpen(false)} className="headline block py-2 text-[10.5vw] leading-none active:text-accent">{t(k)}</ScrollLink>
                 </motion.div>
               ))}
             </nav>

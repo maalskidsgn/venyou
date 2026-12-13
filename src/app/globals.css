@@ -1,17 +1,11 @@
 @import "tailwindcss";
 
-/* BC Novatica CYR: Dateien nach public/fonts legen (woff2), dann greift die Marke-Schrift.
-   Bis dahin läuft Archivo als Ersatz. */
+/* Marken-Schrift BC Novatica CYR Medium (Webfont aus dem Uncolr-Branding, Ordner Ticket.io).
+   Es gibt nur den Schnitt Medium; die ganze Seite nutzt Gewicht 500. Archivo bleibt als Rückfall. */
 @font-face {
   font-family: "Novatica";
-  src: url("/fonts/BCNovaticaCYR-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Novatica";
-  src: url("/fonts/BCNovaticaCYR-Bold.woff2") format("woff2");
-  font-weight: 700;
+  src: url("/fonts/BCNovaticaCYR-Medium.woff") format("woff");
+  font-weight: 400 700;
   font-display: swap;
 }
 

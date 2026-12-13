@@ -36,7 +36,7 @@ export default function ImpressionsGallery({ chapters }: { chapters: Chapter[] }
           <button key={c.id} role="tab" aria-selected={i === ci} onClick={() => setCi(i)}
             className={`group flex shrink-0 items-baseline gap-3 pb-2 transition duration-500 ${i === ci ? "text-fg" : "text-muted hover:text-fg"}`}>
             <span className={`label ${i === ci ? "text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
-            <span className="copy text-xl md:text-3xl">{c.label}</span>
+            <span className="copy text-lg md:text-3xl">{c.label}</span>
             <span className="label opacity-60">{c.items.length}</span>
           </button>
         ))}

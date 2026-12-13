@@ -17,7 +17,8 @@ export default function ScrollLink({ id, className, children, onNavigate }: {
       e.preventDefault();
       const target = document.getElementById(id);
       if (!target) return;
-      if (lenis) lenis.scrollTo(target, { offset: -72, duration: 1.4, force: true });
+      // Lenis erst wieder starten (war im Handy-Menü gestoppt), sonst bricht start() die Scroll-Animation ab
+      if (lenis) { lenis.start(); lenis.scrollTo(target, { offset: -72, duration: 1.4 }); }
       else target.scrollIntoView({ behavior: "smooth" });
       history.replaceState(null, "", `#${id}`);
     }}>

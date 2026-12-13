@@ -100,10 +100,10 @@ export default function Home() {
 
       {/* SPOTIFY */}
       <section aria-labelledby="playlist-title" className="border-t border-line px-6 py-24 md:px-12 md:py-36">
-        <div className="grid gap-12 md:grid-cols-12 md:items-center">
+        {/* Desktop: Oberkante der Headline bündig mit der Oberkante des Players */}
+        <div className="grid gap-12 md:grid-cols-12 md:items-start">
           <Reveal className="md:col-span-5">
-            <p className="label text-muted"><T k="playlist" /></p>
-            <h2 id="playlist-title" className="headline mt-6 text-6xl md:text-7xl">
+            <h2 id="playlist-title" className="headline text-6xl md:-mt-[0.05em] md:text-7xl">
               <span className="text-accent">Sound</span> of VENYOU
             </h2>
             <p className="copy mt-8 max-w-md text-lg text-muted md:text-xl"><T k="playlist_text" /></p>

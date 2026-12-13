@@ -10,9 +10,9 @@ export const socialPaths = {
 
 const items: { name: string; href: string; icon: keyof typeof socialPaths }[] = [
   { name: "Instagram", href: site.instagram, icon: "instagram" },
-  { name: "SoundCloud", href: site.soundcloud, icon: "soundcloud" },
-  { name: "Spotify", href: site.spotifyPlaylist, icon: "spotify" },
   { name: "WhatsApp Community", href: site.whatsappCommunity, icon: "whatsapp" },
+  { name: "Spotify", href: site.spotifyPlaylist, icon: "spotify" },
+  { name: "SoundCloud", href: site.soundcloud, icon: "soundcloud" },
 ];
 
 export default function SocialLinks({ className = "gap-5", size = 20, only }: { className?: string; size?: number; only?: (keyof typeof socialPaths)[] }) {

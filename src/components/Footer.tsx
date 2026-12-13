@@ -8,16 +8,16 @@ import { T } from "./Locale";
 export default function Footer() {
   return (
     <footer className="px-6 pb-10 md:px-12">
-      {/* CONTACT: E-Mail mittig, links und rechts die Social-Icons (Handy: Icons darunter) */}
+      {/* CONTACT: E-Mail mittig, links Social Media (Instagram, WhatsApp), rechts Musik (Spotify, SoundCloud) */}
       <section id="contact" aria-labelledby="contact-title" className="scroll-mt-20 border-t border-line pt-20 md:pt-28">
         <h2 id="contact-title" className="sr-only"><T k="contact" /></h2>
         <Reveal>
           <div className="flex flex-col items-center gap-8 md:flex-row md:justify-center md:gap-10">
-            <SocialLinks only={["instagram", "soundcloud"]} size={26} className="hidden gap-8 md:flex" />
+            <SocialLinks only={["instagram", "whatsapp"]} size={26} className="hidden gap-8 md:flex" />
             <span className="hidden h-8 w-px bg-line md:block" aria-hidden />
             <a href={`mailto:${site.contactEmail}`} className="copy link-underline text-xl md:text-2xl">{site.contactEmail}</a>
             <span className="hidden h-8 w-px bg-line md:block" aria-hidden />
-            <SocialLinks only={["spotify", "whatsapp"]} size={26} className="hidden gap-8 md:flex" />
+            <SocialLinks only={["spotify", "soundcloud"]} size={26} className="hidden gap-8 md:flex" />
             <SocialLinks size={28} className="gap-9 md:hidden" />
           </div>
         </Reveal>
