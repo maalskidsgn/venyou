@@ -97,7 +97,7 @@ function PriorVenues({ venues }: { venues: Venue[] }) {
       <div ref={float} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 hidden md:block">
         {venues.map((v, i) => (
           <img key={v.name} src={v.photo} alt="" loading="lazy"
-            className="absolute left-0 top-0 h-[300px] w-[240px] -translate-x-1/2 -translate-y-1/2 object-cover transition duration-500"
+            className="absolute left-0 top-0 h-[300px] w-[240px] max-w-none object-cover transition duration-500"
             style={{ opacity: active === i ? 1 : 0, transform: `translate(-50%, -50%) scale(${active === i ? 1 : 0.9})` }} />
         ))}
       </div>
