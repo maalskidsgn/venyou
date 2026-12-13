@@ -14,7 +14,8 @@ export default function MediaSlider({ items }: { items: Media[] }) {
     const el = track.current; if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     setProgress(max > 0 ? el.scrollLeft / max : 0);
-    setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft > max - 8 });
+    // 40 px Toleranz: das erste Bild rastet mittig ein, links davon kommt trotzdem nichts mehr
+    setEdges({ start: el.scrollLeft < 40, end: el.scrollLeft > max - 40 });
   }, []);
 
   useEffect(() => { onScroll(); }, [onScroll]);

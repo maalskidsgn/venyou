@@ -43,7 +43,7 @@ export default function LineupTicker() {
 
     const down = (e: PointerEvent) => {
       drag = { id: e.pointerId, lastX: e.clientX, lastT: performance.now(), v: 0 };
-      box.setPointerCapture(e.pointerId);
+      try { box.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ }
       box.style.cursor = "grabbing";
     };
     const move = (e: PointerEvent) => {
