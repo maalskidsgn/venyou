@@ -9,44 +9,25 @@ const FADE_IN_MS = 3000;  // weiches Einblenden am Startpunkt
 const FADE_OUT_S = 5;     // so viele Sekunden vor dem Endpunkt wird ausgeblendet
 const ASKED = "venyou-sound-asked"; // pro Besuch (Tab) nur einmal fragen
 
-// Lautstärke über Web Audio (GainNode), damit die Fades auch auf dem iPhone funktionieren
-// (iOS Safari erlaubt kein el.volume). Fallback: el.volume.
+// Lautstärke direkt am <audio>-Element (kein Web Audio mehr: über Web Audio klang der Track auf manchen
+// Geräten mal schneller, mal langsamer). Auf dem iPhone lässt Safari die Lautstärke nicht per Code ändern,
+// dort startet und stoppt die Musik deshalb ohne Fade.
 type Vol = { set: (v: number) => void; ramp: (to: number, ms: number) => void };
-const gains = new WeakMap<HTMLAudioElement, Vol>();
+const timers = new WeakMap<HTMLAudioElement, ReturnType<typeof setInterval>>();
 function vol(el: HTMLAudioElement): Vol {
-  let v = gains.get(el);
-  if (v) return v;
-  try {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AC();
-    const g = ctx.createGain();
-    ctx.createMediaElementSource(el).connect(g).connect(ctx.destination);
-    el.volume = 1;
-    const wake = () => { if (ctx.state === "suspended") ctx.resume(); };
-    v = {
-      set: (x) => { wake(); g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(x, ctx.currentTime); },
-      // läuft auf der Audio-Uhr, also auch weich, wenn der Tab im Hintergrund ist
-      ramp: (to, ms) => {
-        wake(); const now = ctx.currentTime;
-        g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now);
-        g.gain.linearRampToValueAtTime(to, now + ms / 1000);
-      },
-    };
-  } catch {
-    v = {
-      set: (x) => { el.volume = x; },
-      ramp: (to, ms) => {
-        const from = el.volume, start = performance.now();
-        const id = setInterval(() => {
-          const p = Math.min(1, (performance.now() - start) / ms);
-          el.volume = Math.max(0, Math.min(1, from + (to - from) * p));
-          if (p >= 1) clearInterval(id);
-        }, 50);
-      },
-    };
-  }
-  gains.set(el, v);
-  return v;
+  return {
+    set: (x) => { clearInterval(timers.get(el)); el.volume = x; },
+    ramp: (to, ms) => {
+      clearInterval(timers.get(el));
+      const from = el.volume, start = performance.now();
+      const id = setInterval(() => {
+        const p = Math.min(1, (performance.now() - start) / ms);
+        el.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+        if (p >= 1) clearInterval(id);
+      }, 40);
+      timers.set(el, id);
+    },
+  };
 }
 
 function fade(el: HTMLAudioElement, to: number, ms: number, done?: () => void) {
