@@ -1,92 +1,117 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { useT } from "./Locale";
+import { AnimatePresence, motion } from "framer-motion";
 import { tracks } from "@/lib/site";
 import IconSwap from "./IconSwap";
 
-const KEY = "venyou-sound";
 const VOLUME = 0.5;
+const FADE_IN_MS = 3000;  // weiches Einblenden am Startpunkt
+const FADE_OUT_S = 5;     // so viele Sekunden vor dem Endpunkt wird ausgeblendet
+const ASKED = "venyou-sound-asked"; // pro Besuch (Tab) nur einmal fragen
 
 function fade(el: HTMLAudioElement, to: number, ms: number, done?: () => void) {
   const from = el.volume; const start = performance.now();
   const step = (t: number) => {
     const p = Math.min(1, (t - start) / ms); const e = 1 - Math.pow(1 - p, 3);
-    el.volume = from + (to - from) * e;
+    el.volume = Math.max(0, Math.min(1, from + (to - from) * e));
     if (p < 1) requestAnimationFrame(step); else done?.();
   };
   requestAnimationFrame(step);
 }
 
-// Hintergrundmusik unten links. Tracks: src/lib/site.ts (tracks).
-// Startet sofort, falls der Browser es erlaubt, sonst bei der ersten Interaktion (Scrollen, Tippen, Klicken).
+// Musik: läuft NICHT automatisch. Beim Öffnen fragt ein kleines Fenster mittig im Hero
+// „Some music while scrolling?“ → Sound on / No sound / X. Nur bei „Sound on“ startet der Track.
+// Track + Ausschnitt (start/end in Sekunden): src/lib/site.ts → tracks. Am Ende weich aus, dann von vorne.
 export default function SoundToggle() {
-  const t = useT();
   const ref = useRef<HTMLAudioElement>(null);
+  const looping = useRef(false);
+  const [ask, setAsk] = useState(false);
+  const [onTop, setOnTop] = useState(true);
+  const [used, setUsed] = useState(false); // Musik wurde einmal eingeschaltet → kleiner Schalter bleibt
   const [on, setOn] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [idx, setIdx] = useState(0);
-  const track = tracks[idx];
-  const multi = tracks.length > 1;
+  const track = tracks[0];
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !track) return;
-    el.volume = 0; el.loop = !multi;
-    const wants = localStorage.getItem(KEY) !== "off";
-    setReady(true);
-    if (!wants) return;
+    let answered = false;
+    try { answered = sessionStorage.getItem(ASKED) === "1"; } catch {}
+    if (answered) return;
+    const id = setTimeout(() => setAsk(true), 1200);
+    const onScroll = () => setOnTop(window.scrollY < window.innerHeight * 0.5);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { clearTimeout(id); window.removeEventListener("scroll", onScroll); };
+  }, []);
 
-    const start = () => {
-      el.play().then(() => { setOn(true); fade(el, VOLUME, 2500); cleanup(); }).catch(() => {});
+  // Ausschnitt überwachen: kurz vor dem Ende ausblenden, dann zurück zum Start und wieder einblenden
+  useEffect(() => {
+    const el = ref.current; if (!el || !track) return;
+    const start = track.start ?? 0;
+    const onTime = () => {
+      const end = Math.min(track.end ?? el.duration, el.duration || Infinity);
+      if (!looping.current && end && el.currentTime >= end - FADE_OUT_S) {
+        looping.current = true;
+        fade(el, 0, FADE_OUT_S * 1000, () => {
+          el.currentTime = start;
+          if (!el.paused) fade(el, VOLUME, FADE_IN_MS);
+          looping.current = false;
+        });
+      }
     };
-    const events = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
-    const cleanup = () => events.forEach((e) => window.removeEventListener(e, start));
-    start(); // Autoplay-Versuch
-    events.forEach((e) => window.addEventListener(e, start, { passive: true }));
-    return cleanup;
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Beim Trackwechsel direkt weiterspielen, wenn Sound an ist
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !on) return;
-    el.volume = VOLUME;
-    el.play().catch(() => {});
-  }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+    el.addEventListener("timeupdate", onTime);
+    return () => el.removeEventListener("timeupdate", onTime);
+  }, [track]);
 
   if (!track) return null;
 
-  const toggle = () => {
+  const close = () => { setAsk(false); try { sessionStorage.setItem(ASKED, "1"); } catch {} };
+
+  const play = () => {
     const el = ref.current!;
-    if (on) {
-      fade(el, 0, 1200, () => el.pause()); setOn(false); localStorage.setItem(KEY, "off");
-    } else {
-      el.play().then(() => { fade(el, VOLUME, 1500); setOn(true); localStorage.setItem(KEY, "on"); }).catch(() => {});
-    }
+    if (el.currentTime < (track.start ?? 0)) el.currentTime = track.start ?? 0;
+    el.volume = 0;
+    el.play().then(() => { setOn(true); setUsed(true); fade(el, VOLUME, FADE_IN_MS); }).catch(() => {});
   };
-  const next = () => setIdx((i) => (i + 1) % tracks.length);
+  const stop = () => { const el = ref.current!; fade(el, 0, 1200, () => el.pause()); setOn(false); };
 
   return (
     <>
-      <audio ref={ref} src={track.src} preload="metadata" onEnded={multi ? next : undefined} />
-      {ready && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 1 }}
-          className="label fixed bottom-20 left-6 z-[55] flex items-center gap-4 text-fg mix-blend-difference md:left-12">
-          <button onClick={toggle} aria-label={on ? t("sound_off") : t("sound_on")} className="flex items-center gap-3">
-            <span className="flex h-4 items-end gap-[3px]">
-              {[0, 1, 2, 3].map((i) => (
-                <motion.span key={i} className="w-[2px] bg-current"
-                  animate={on ? { height: ["30%", "100%", "40%", "80%", "30%"] } : { height: "30%" }}
-                  transition={on ? { duration: 1.2 + i * 0.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }} />
-              ))}
-            </span>
-            <IconSwap k={on ? "on" : "off"}><span className="whitespace-nowrap">{on ? t("sound_on") : t("sound_off")}</span></IconSwap>
-          </button>
-          {multi && on && (
-            <button onClick={next} aria-label="Nächster Track" className="opacity-80 transition hover:opacity-100">→</button>
-          )}
-        </motion.div>
+      <audio ref={ref} src={track.src} preload="none" />
+
+      {/* Abfrage mittig im Hero */}
+      <AnimatePresence>
+        {ask && onTop && (
+          <div key="ask" className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center px-6">
+          <motion.div role="dialog" aria-label="Some music while scrolling?"
+            initial={{ opacity: 0, y: 16, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: 10, filter: "blur(4px)" }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="surface-2 pointer-events-auto relative w-full max-w-[22rem] border border-line-strong p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+            <button onClick={close} aria-label="Schließen" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center text-muted transition hover:text-fg">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" /></svg>
+            </button>
+            <p className="headline pr-8 text-2xl leading-tight">Some <span className="text-accent">music</span><br />while scrolling?</p>
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <button onClick={() => { play(); close(); }} className="label bg-accent px-4 py-3 text-accent-ink transition hover:bg-fg">Sound on</button>
+              <button onClick={close} className="label border border-line-strong px-4 py-3 text-fg transition hover:border-fg">No sound</button>
+            </div>
+          </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Kleiner Schalter erst, nachdem Musik eingeschaltet wurde (zum Pausieren/Weiterhören) */}
+      {used && (
+        <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}
+          onClick={on ? stop : play} aria-label={on ? "Sound off" : "Sound on"}
+          className="label fixed bottom-6 left-6 z-[55] flex items-center gap-3 text-fg mix-blend-difference md:bottom-8 md:left-12">
+          <span className="flex h-4 items-end gap-[3px]">
+            {[0, 1, 2, 3].map((i) => (
+              <motion.span key={i} className="w-[2px] bg-current"
+                animate={on ? { height: ["30%", "100%", "40%", "80%", "30%"] } : { height: "30%" }}
+                transition={on ? { duration: 1.2 + i * 0.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }} />
+            ))}
+          </span>
+          <IconSwap k={on ? "on" : "off"}><span className="whitespace-nowrap">{on ? "Sound on" : "Sound off"}</span></IconSwap>
+        </motion.button>
       )}
     </>
   );

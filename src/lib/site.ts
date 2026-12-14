@@ -13,7 +13,8 @@ export const site = {
 
 // Hintergrundmusik (Schalter unten links). Nur Tracks, für die die Rechte vorliegen (eigene Produktionen / Freigabe).
 // Mehrere Einträge = Weiter-Taste erscheint, Tracks laufen nacheinander. Dateien: public/audio/
-export const tracks: { src: string; artist: string; title: string }[] = [
+// start/end = Ausschnitt in Sekunden: weich einblenden ab start, kurz vor end ausblenden, dann wieder ab start.
+export const tracks: { src: string; artist: string; title: string; start?: number; end?: number }[] = [
   { src: "/audio/tanju-velvet-voices.mp3", artist: "TANJU", title: "Velvet Voices" },
 ];
 
