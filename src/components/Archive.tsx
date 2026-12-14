@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
 import { T } from "./Locale";
-import BrandPattern from "./BrandPattern";
+import BigCross from "./BigCross";
 import type { ArchiveEvent, Venue } from "@/lib/content";
 
 // ARCHIVE: Plakate aller bisherigen Events (kippen leicht mit der Maus) + Prior Venues (Foto folgt dem Mauszeiger).
@@ -10,10 +10,11 @@ import type { ArchiveEvent, Venue } from "@/lib/content";
 export default function Archive({ events, venues }: { events: ArchiveEvent[]; venues: Venue[] }) {
   return (
     <section id="archive" aria-labelledby="archive-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
-      {/* Kreuz-Kette angeschnitten am rechten Rand, wie im Pitch-Deck */}
-      <BrandPattern className="-right-[22vw] top-10 hidden w-[60vw] opacity-90 lg:block" rotate={90} />
-
       <div className="relative">
+        {/* Plakate: großes weißes Kreuz wie auf den Flyern, unten und rechts angeschnitten */}
+        <div className="relative -mx-6 overflow-hidden border-b border-line px-6 pb-24 md:-mx-12 md:px-12 md:pb-32">
+        <BigCross variant="white" className="-bottom-[40vh] -right-[5vw] hidden h-[88vh] md:block" />
+        <div className="relative">
         <Reveal>
           <h2 id="archive-title" className="headline text-6xl text-accent md:text-8xl"><T k="archive_head" /></h2>
           <p className="copy mt-6 max-w-xl text-lg text-muted md:text-xl"><T k="archive_intro" /></p>
@@ -28,6 +29,8 @@ export default function Archive({ events, venues }: { events: ArchiveEvent[]; ve
             </li>
           ))}
         </ul>
+        </div>
+        </div>
 
         <PriorVenues venues={venues} />
       </div>
@@ -76,7 +79,7 @@ function PriorVenues({ venues }: { venues: Venue[] }) {
   }, []);
 
   return (
-    <div ref={wrap} className="relative mt-24 md:mt-32" onPointerLeave={() => setActive(null)}>
+    <div ref={wrap} className="relative mt-20 md:mt-28" onPointerLeave={() => setActive(null)}>
       <Reveal><h3 className="label text-accent"><T k="venues_head" /></h3></Reveal>
       <ul className="mt-6 border-t border-line">
         {venues.map((v, i) => (

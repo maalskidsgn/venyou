@@ -20,7 +20,7 @@ export default function BrandPattern({ className = "", style, rotate = 0, streng
         cx += (mx - cx) * 0.06; cy += (my - cy) * 0.06;
         const r = el.getBoundingClientRect();
         const scroll = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1 … 1 beim Durchscrollen
-        el.style.transform = `translate3d(${(-cx * strength).toFixed(2)}px, ${(-cy * strength + scroll * strength * 1.5).toFixed(2)}px, 0) rotate(${rotate}deg)`;
+        el.style.transform = `translate3d(${(-cx * strength).toFixed(2)}px, ${(-cy * strength + scroll * strength * 3).toFixed(2)}px, 0) rotate(${rotate}deg)`;
       }
       raf = requestAnimationFrame(tick);
     };

@@ -3,7 +3,7 @@ import Reveal from "@/components/Reveal";
 import LineupTicker from "@/components/LineupTicker";
 import ImpressionsGallery from "@/components/ImpressionsGallery";
 import Archive from "@/components/Archive";
-import BrandPattern from "@/components/BrandPattern";
+import BigCross from "@/components/BigCross";
 import SpotifyPlayer from "@/components/SpotifyPlayer";
 import { socialPaths } from "@/components/SocialLinks";
 import { T } from "@/components/Locale";
@@ -56,7 +56,7 @@ export default function Home() {
 
       {/* COMMUNITY */}
       <section id="community" aria-labelledby="community-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
-        <BrandPattern className="-bottom-[6vw] -left-[18vw] w-[70vw] opacity-[0.07] md:w-[48vw]" strength={26} />
+        <BigCross variant="accent" className="-bottom-[34vh] left-[4vw] hidden h-[70vh] md:block" scroll={140} />
         <div className="relative grid gap-14 md:grid-cols-12">
           <Reveal className="md:col-span-6">
             <h2 id="community-title" className="headline text-6xl md:text-8xl">

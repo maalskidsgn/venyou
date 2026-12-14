@@ -12,7 +12,7 @@ export default function Footer() {
       {/* CONTACT: E-Mail mittig, links Social Media (Instagram, WhatsApp), rechts Musik (Spotify, SoundCloud) */}
       <section id="contact" aria-labelledby="contact-title" className="relative scroll-mt-20 overflow-hidden border-t border-line pt-20 md:pt-28">
         <h2 id="contact-title" className="sr-only"><T k="contact" /></h2>
-        <BrandPattern className="-right-[30vw] -top-[2vw] hidden w-[64vw] opacity-90 md:block" rotate={-90} strength={22} />
+        <BrandPattern className="-right-[30vw] -top-[2vw] hidden w-[64vw] opacity-90 md:block" rotate={-90} strength={40} />
 
         {/* WORK WITH US: Partner, Sponsoren, Brands, Locations → office@ */}
         <div className="relative grid gap-12 md:grid-cols-12 md:gap-10 lg:max-w-[78%]">
