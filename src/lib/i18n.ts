@@ -3,7 +3,7 @@ export type Locale = "de" | "en";
 export const dict = {
   de: {
     nav_vision: "Vision", nav_community: "Community",
-    nav_events: "Events", nav_impressions: "Impressions", nav_tanju: "Tanju", nav_contact: "Contact", nav_archive: "Archive",
+    nav_events: "Events", nav_impressions: "Impressions", nav_tanju: "Tanju", nav_contact: "Contact", nav_archive: "Events",
     vision: "Vision",
     vision_p1: "VENYOU verbindet elektronische Musik mit ausgewählten Locations, hochwertigem Sound und einem starken Gemeinschaftsgefühl.",
     vision_p2: "120 bis 130 BPM. Back to the roots. Es geht um die Musik und um die Menschen, die ihretwegen kommen.",
@@ -22,7 +22,7 @@ export const dict = {
     playlist_text: "A carefully curated journey through different genres of house. New releases, timeless house evergreens and deeper selections made for sunsets, late hours and raw dancefloors.",
     playlist_load: "Player laden", playlist_note: "Beim Laden werden Daten an Spotify übertragen.", playlist_open: "Auf Spotify öffnen",
     contact: "Contact", footer_community: "Community", social: "Social",
-    archive_head: "Archive", archive_intro: "Our VENYOUs so far.",
+    archive_head: "Events", archive_intro: "Our VENYOUs so far.",
     venues_head: "Venues", venues_next: "Our cities for 2027",
     work_head: "Work with us",
     work_intro: "Sponsoring, Brand Activation oder ein Event in eurer Location. Wir entwickeln Formate, die sich für unsere Gäste natürlich anfühlen. Schreibt uns, wir melden uns.",
@@ -49,7 +49,7 @@ export const dict = {
   },
   en: {
     nav_vision: "Vision", nav_community: "Community",
-    nav_events: "Events", nav_impressions: "Impressions", nav_tanju: "Tanju", nav_contact: "Contact", nav_archive: "Archive",
+    nav_events: "Events", nav_impressions: "Impressions", nav_tanju: "Tanju", nav_contact: "Contact", nav_archive: "Events",
     vision: "Vision",
     vision_p1: "VENYOU combines electronic music with selected locations, high-quality sound and a strong sense of community.",
     vision_p2: "120 to 130 BPM. Back to the roots. It is about the music and the people who come for it.",
@@ -68,7 +68,7 @@ export const dict = {
     playlist_text: "A carefully curated journey through different genres of house. New releases, timeless house evergreens and deeper selections made for sunsets, late hours and raw dancefloors.",
     playlist_load: "Load player", playlist_note: "Loading the player sends data to Spotify.", playlist_open: "Open in Spotify",
     contact: "Contact", footer_community: "Community", social: "Social",
-    archive_head: "Archive", archive_intro: "Our VENYOUs so far.",
+    archive_head: "Events", archive_intro: "Our VENYOUs so far.",
     venues_head: "Venues", venues_next: "Our cities for 2027",
     work_head: "Work with us",
     work_intro: "Sponsoring, brand activations or an event at your venue. We create formats that feel natural to our guests. Write to us and we will get back to you.",

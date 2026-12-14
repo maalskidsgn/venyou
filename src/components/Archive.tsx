@@ -9,14 +9,14 @@ import type { ArchiveEvent, Venue } from "@/lib/content";
 // Inhalte: src/lib/content.ts (archive, priorVenues)
 export default function Archive({ events, venues }: { events: ArchiveEvent[]; venues: Venue[] }) {
   return (
-    <section id="archive" aria-labelledby="archive-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 pb-24 md:px-12 md:pb-36">
+    <section id="events" aria-labelledby="events-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 pb-24 md:px-12 md:pb-36">
       <div className="relative">
         {/* Plakate: Kreuz-Kette wie bei „Become a partner“: zwischen den Linien, Kreuzmitte genau an der rechten Kante */}
         <div className="relative -mx-6 overflow-hidden border-b border-line px-6 pb-24 pt-24 md:-mx-12 md:px-12 md:pb-32 md:pt-36">
         <BrandPattern className="-right-[30vw] top-1/2 -mt-[9.2vw] hidden w-[60vw] opacity-90 lg:block" rotate={90} strength={40} lockX />
         <div className="relative">
         <Reveal>
-          <h2 id="archive-title" className="headline text-6xl text-accent md:text-8xl"><T k="archive_head" /></h2>
+          <h2 id="events-title" className="headline text-6xl text-accent md:text-8xl"><T k="archive_head" /></h2>
           <p className="copy mt-6 max-w-xl text-lg text-muted md:text-xl"><T k="archive_intro" /></p>
         </Reveal>
 
