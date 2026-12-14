@@ -15,7 +15,8 @@ export const site = {
 // Mehrere Einträge = Weiter-Taste erscheint, Tracks laufen nacheinander. Dateien: public/audio/
 // start/end = Ausschnitt in Sekunden: weich einblenden ab start, kurz vor end ausblenden, dann wieder ab start.
 export const tracks: { src: string; artist: string; title: string; start?: number; end?: number }[] = [
-  { src: "/audio/tanju-velvet-voices.mp3", artist: "TANJU", title: "Velvet Voices" },
+  // läuft von Anfang an, ab 3:47 (227 s) weich aus bis 3:52, dann weich wieder von vorne
+  { src: "/audio/tanju-let-the-beat.mp3", artist: "TANJU", title: "Let The Beat (Tanju Edit)", start: 0, end: 232 },
 ];
 
 // LINE-UP 2026: Namen für den Laufband-Ticker auf der Startseite.
