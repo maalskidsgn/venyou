@@ -10,11 +10,13 @@ export default function Footer() {
   return (
     <footer className="px-6 pb-10 md:px-12">
       {/* CONTACT: E-Mail mittig, links Social Media (Instagram, WhatsApp), rechts Musik (Spotify, SoundCloud) */}
-      <section id="contact" aria-labelledby="contact-title" className="relative scroll-mt-20 overflow-hidden border-t border-line pt-20 md:pt-28">
+      <section id="contact" aria-labelledby="contact-title" className="relative scroll-mt-20 border-t border-line">
         <h2 id="contact-title" className="sr-only"><T k="contact" /></h2>
-        <BrandPattern className="-right-[30vw] -top-[2vw] hidden w-[64vw] opacity-90 md:block" rotate={-90} strength={40} />
 
-        {/* WORK WITH US: Partner, Sponsoren, Brands, Locations → office@ */}
+        {/* WORK WITH US: Partner, Sponsoren, Brands, Locations → office@
+            Das Kreuz-Muster bleibt zwischen den beiden Linien; die Kreuzmitte liegt genau an der rechten Kante. */}
+        <div className="relative overflow-hidden border-b border-line pb-24 pt-20 md:pb-32 md:pt-28">
+        <BrandPattern className="-right-[32vw] top-1/2 -mt-[9.8vw] hidden w-[64vw] opacity-90 md:block" rotate={-90} strength={40} lockX />
         <div className="relative grid gap-12 md:grid-cols-12 md:gap-10 lg:max-w-[78%]">
           <Reveal className="md:col-span-5">
             <h3 className="headline text-6xl md:text-7xl">
@@ -39,8 +41,9 @@ export default function Footer() {
             ))}
           </ul>
         </div>
+        </div>
 
-        <div className="relative mt-24 border-t border-line pt-16 md:mt-32 md:pt-20" aria-hidden />
+        <div className="pt-16 md:pt-20" aria-hidden />
         <Reveal>
           <div className="flex flex-col items-center gap-8 md:flex-row md:justify-center md:gap-10">
             <SocialLinks only={["instagram", "whatsapp"]} size={26} className="hidden gap-8 md:flex" />

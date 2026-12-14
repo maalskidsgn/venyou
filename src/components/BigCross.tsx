@@ -4,13 +4,13 @@ import { useEffect, useRef } from "react";
 // Großes Kreuz wie auf den Event-Flyern: riesig, nur teilweise im Bild (von der Kante angeschnitten).
 // variant "white" = komplett weiß, "accent" = offizielles Gelb-Weiß-Kreuz.
 // Bewegt sich beim Scrollen (Parallaxe) und leicht mit der Maus.
-export default function BigCross({ variant = "white", className = "", scroll = 240, mouse = 36 }: {
-  variant?: "white" | "accent"; className?: string; scroll?: number; mouse?: number;
+export default function BigCross({ variant = "white", className = "", scroll = 240, mouse = 36, still = false }: {
+  variant?: "white" | "accent"; className?: string; scroll?: number; mouse?: number; still?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let mx = 0, my = 0, cx = 0, cy = 0, sy = 0, raf = 0, visible = false;
     const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: "200px" });
@@ -28,7 +28,7 @@ export default function BigCross({ variant = "white", className = "", scroll = 2
     raf = requestAnimationFrame(tick);
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("pointermove", onMove); };
-  }, [scroll, mouse]);
+  }, [scroll, mouse, still]);
 
   return (
     <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute select-none will-change-transform ${className}`}>

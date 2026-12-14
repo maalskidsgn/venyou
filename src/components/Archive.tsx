@@ -13,7 +13,7 @@ export default function Archive({ events, venues }: { events: ArchiveEvent[]; ve
       <div className="relative">
         {/* Plakate: großes weißes Kreuz wie auf den Flyern, unten und rechts angeschnitten */}
         <div className="relative -mx-6 overflow-hidden border-b border-line px-6 pb-24 md:-mx-12 md:px-12 md:pb-32">
-        <BigCross variant="white" className="-bottom-[40vh] -right-[5vw] hidden h-[88vh] md:block" />
+        <BigCross variant="white" still className="-bottom-[40vh] -right-[5vw] hidden h-[88vh] md:block" />
         <div className="relative">
         <Reveal>
           <h2 id="archive-title" className="headline text-6xl text-accent md:text-8xl"><T k="archive_head" /></h2>
@@ -62,6 +62,9 @@ function Poster({ e }: { e: ArchiveEvent }) {
   );
 }
 
+// 2027: Städte, in denen VENYOU sicher wieder bzw. neu aktiv ist (true = neu)
+const nextCities: [string, boolean][] = [["Köln", true], ["Wien", false], ["Münster", false], ["Quakenbrück", false]];
+
 function PriorVenues({ venues }: { venues: Venue[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const float = useRef<HTMLDivElement>(null);
@@ -79,22 +82,37 @@ function PriorVenues({ venues }: { venues: Venue[] }) {
   }, []);
 
   return (
-    <div ref={wrap} className="relative mt-20 md:mt-28" onPointerLeave={() => setActive(null)}>
-      <Reveal><h3 className="label text-accent"><T k="venues_head" /></h3></Reveal>
-      <ul className="mt-6 border-t border-line">
-        {venues.map((v, i) => (
-          <li key={v.name} onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-            className="group flex items-center justify-between gap-6 border-b border-line py-5 md:py-7">
-            <div className="flex items-center gap-5">
-              {/* Handy: kleines Foto direkt in der Zeile */}
-              <img src={v.photo} alt="" aria-hidden="true" loading="lazy" className="h-14 w-11 shrink-0 object-cover md:hidden" />
-              <span className={`copy text-3xl transition duration-500 md:text-6xl ${active === null || active === i ? "text-fg" : "text-fg/25"}`}>{v.name}</span>
-            </div>
-            <span className="label text-muted">{v.city}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="label mt-8 text-muted"><T k="venues_next" /></p>
+    <div ref={wrap} className="relative mt-20 grid gap-14 md:mt-28 md:grid-cols-12 md:gap-10" onPointerLeave={() => setActive(null)}>
+      {/* Venues 2026: kleiner, ohne Trennlinien; beim Drüberfahren folgt ein Foto der Maus */}
+      <div className="md:col-span-6">
+        <Reveal><h3 className="label text-accent"><T k="venues_head" /></h3></Reveal>
+        <ul className="mt-6 space-y-2 md:space-y-1">
+          {venues.map((v, i) => (
+            <li key={v.name} onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
+              className="flex items-baseline gap-4">
+              <img src={v.photo} alt="" aria-hidden="true" loading="lazy" className="h-10 w-8 shrink-0 self-center object-cover md:hidden" />
+              <span className={`copy text-2xl transition duration-500 md:text-4xl ${active === null || active === i ? "text-fg" : "text-fg/25"}`}>{v.name}</span>
+              <span className="label text-muted">{v.city}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* 2027: neue Städte */}
+      <div className="md:col-span-5 md:col-start-8">
+        <Reveal>
+          <h3 className="label text-accent"><T k="venues_next" /></h3>
+          <ul className="mt-6 space-y-2 md:space-y-1">
+            {nextCities.map(([city, isNew]) => (
+              <li key={city} className="flex items-baseline gap-4">
+                <span className="copy text-2xl md:text-4xl">{city}</span>
+                <span className={`label ${isNew ? "text-accent" : "text-muted"}`}><T k={isNew ? "tag_new" : "tag_back"} /></span>
+              </li>
+            ))}
+          </ul>
+          <p className="copy mt-6 max-w-md text-base text-muted md:text-lg"><T k="venues_next_text" /></p>
+        </Reveal>
+      </div>
 
       {/* schwebendes Foto (Desktop) */}
       <div ref={float} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 hidden md:block">
