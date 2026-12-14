@@ -21,7 +21,8 @@ export default function BigCross({ variant = "white", className = "", scroll = 2
       const top = Math.min(...rects.map((r) => r.top));
       const line = rects.filter((r) => Math.abs(r.top - top) < 8);
       const center = (Math.min(...line.map((r) => r.left)) + Math.max(...line.map((r) => r.right))) / 2;
-      el.style.left = `${center - box.getBoundingClientRect().left - el.offsetWidth / 2}px`;
+      // Mitte des sichtbaren V (obere Hälfte des Kreuzes) liegt bei 41,9 % der Breite
+      el.style.left = `${center - box.getBoundingClientRect().left - el.offsetWidth * 0.419}px`;
     };
     place();
     const ro = new ResizeObserver(place); ro.observe(document.body);
