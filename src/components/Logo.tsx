@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-export function Logo({ className = "" }: { className?: string }) {
-  return <Image src="/brand/logo-white.svg" alt="VENYOU" width={807} height={247} priority className={`grain ${className}`} />;
+export function Logo({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return <Image src="/brand/logo-white.svg" alt="VENYOU" width={807} height={247} priority className={`grain ${className}`} style={style} />;
 }
 
 // variant "accent" (Standard): offizielles Kreuz aus dem Branding, Gelb mit zwei weißen Teilstücken

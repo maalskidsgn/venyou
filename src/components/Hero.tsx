@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Cross } from "./Logo";
+import { Logo, Cross } from "./Logo";
 import { hero, heroDesktopPool, type HeroItem } from "@/lib/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -15,6 +15,7 @@ const ZOOM_FROM = 1.15; // Startzoom der Fotos, zoomt langsam auf 1 heraus
 // Handy: Videos + Fotos im Wechsel, ohne großes Logo (Logo steht im Header).
 export default function Hero() {
   const [desktop, setDesktop] = useState<boolean | null>(null);
+  const [logo, setLogo] = useState(false);
   // Desktop: bei jedem Besuch neu gemischt, höchstens ein Foto mit Tanju
   const [desktopPhotos] = useState<string[]>(() => {
     const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -43,8 +44,15 @@ export default function Hero() {
       {desktop === true && <MouseStrips photos={desktopPhotos} />}
       {desktop === false && (
         <>
-          <Slideshow items={mobileItems} />
+          <Slideshow items={mobileItems} onItem={(it) => setLogo(!it.src.includes("aftermovie"))} />
           <div className="hero-shade pointer-events-none absolute inset-0" />
+          {/* Logo mittig, nur während der anderen Clips/Fotos (das Aftermovie hat sein eigenes Logo).
+              Größe wie im Aftermovie: Schriftzug = 36,9 % der Breite des bildschirmfüllend zugeschnittenen 9:16-Videos
+              (die SVG hat Rand, der Schriftzug füllt 82,7 % davon → 44,6 %). */}
+          <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            initial={false} animate={{ opacity: logo ? 1 : 0 }} transition={{ duration: logo ? 1.6 : 0.6, ease }}>
+            <Logo className="h-auto" style={{ width: "calc(0.446 * max(100vw, 56.25vh))" }} />
+          </motion.div>
         </>
       )}
       <Cross variant="accent" className="pointer-events-none absolute bottom-10 right-6 z-10 h-10 w-auto md:right-12 md:h-12" />
@@ -95,9 +103,10 @@ function MouseStrips({ photos }: { photos: string[] }) {
   );
 }
 
-function Slideshow({ items, startDelay = 0 }: { items: HeroItem[]; startDelay?: number }) {
+function Slideshow({ items, startDelay = 0, onItem }: { items: HeroItem[]; startDelay?: number; onItem?: (it: HeroItem) => void }) {
   const [i, setI] = useState(0);
   const item = items[i % items.length];
+  useEffect(() => { onItem?.(item); }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (items.length < 2) return;
