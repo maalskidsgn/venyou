@@ -2,7 +2,7 @@ import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import LineupTicker from "@/components/LineupTicker";
 import ImpressionsGallery from "@/components/ImpressionsGallery";
-import Archive from "@/components/Archive";
+import Archive, { Venues } from "@/components/Archive";
 import BigCross from "@/components/BigCross";
 import SpotifyPlayer from "@/components/SpotifyPlayer";
 import { socialPaths } from "@/components/SocialLinks";
@@ -11,7 +11,7 @@ import { impressionChapters, archive, priorVenues } from "@/lib/content";
 import { site } from "@/lib/site";
 
 // Startseite als One-Pager:
-// Hero · Vision · Line-up-Ticker · Fotogalerie · Archiv (Plakate + Prior Venues) · Community · Spotify · Contact · (Footer im Layout)
+// Hero · Vision · Events · Impressions · Behind the Decks · Venues · Community · Spotify · Contact (Become a partner) · (Footer im Layout)
 // Texte: src/lib/i18n.ts · Links: src/lib/site.ts · Fotos/Videos: src/lib/content.ts
 export default function Home() {
   const perks = [
@@ -42,8 +42,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* LINE-UP 2026 */}
-      <LineupTicker />
+      {/* EVENTS: Plakate */}
+      <Archive events={archive} />
 
       {/* FOTOGALERIE */}
       <section id="impressions" aria-labelledby="gallery-title" className="scroll-mt-20 py-24 md:py-32">
@@ -51,8 +51,11 @@ export default function Home() {
         <ImpressionsGallery chapters={impressionChapters} />
       </section>
 
-      {/* ARCHIV: Plakate + Prior Venues */}
-      <Archive events={archive} venues={priorVenues} />
+      {/* BEHIND THE DECKS: Line-up-Laufband */}
+      <LineupTicker />
+
+      {/* VENUES: 2026 + Städte 2027 */}
+      <Venues venues={priorVenues} />
 
       {/* COMMUNITY */}
       <section id="community" aria-labelledby="community-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
