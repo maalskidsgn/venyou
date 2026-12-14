@@ -9,11 +9,33 @@ const FADE_IN_MS = 3000;  // weiches Einblenden am Startpunkt
 const FADE_OUT_S = 5;     // so viele Sekunden vor dem Endpunkt wird ausgeblendet
 const ASKED = "venyou-sound-asked"; // pro Besuch (Tab) nur einmal fragen
 
+// Lautstärke über Web Audio (GainNode), damit die Fades auch auf dem iPhone funktionieren
+// (iOS Safari erlaubt kein el.volume). Fallback: el.volume.
+type Vol = { get: () => number; set: (v: number) => void };
+const gains = new WeakMap<HTMLAudioElement, Vol>();
+function vol(el: HTMLAudioElement): Vol {
+  let v = gains.get(el);
+  if (v) return v;
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AC();
+    const g = ctx.createGain();
+    ctx.createMediaElementSource(el).connect(g).connect(ctx.destination);
+    el.volume = 1;
+    v = { get: () => g.gain.value, set: (x) => { if (ctx.state === "suspended") ctx.resume(); g.gain.value = x; } };
+  } catch {
+    v = { get: () => el.volume, set: (x) => { el.volume = x; } };
+  }
+  gains.set(el, v);
+  return v;
+}
+
 function fade(el: HTMLAudioElement, to: number, ms: number, done?: () => void) {
-  const from = el.volume; const start = performance.now();
+  const v = vol(el);
+  const from = v.get(); const start = performance.now();
   const step = (t: number) => {
     const p = Math.min(1, (t - start) / ms); const e = 1 - Math.pow(1 - p, 3);
-    el.volume = Math.max(0, Math.min(1, from + (to - from) * e));
+    v.set(Math.max(0, Math.min(1, from + (to - from) * e)));
     if (p < 1) requestAnimationFrame(step); else done?.();
   };
   requestAnimationFrame(step);
@@ -68,7 +90,7 @@ export default function SoundToggle() {
   const play = () => {
     const el = ref.current!;
     if (el.currentTime < (track.start ?? 0)) el.currentTime = track.start ?? 0;
-    el.volume = 0;
+    vol(el).set(0);
     el.play().then(() => { setOn(true); setUsed(true); fade(el, VOLUME, FADE_IN_MS); }).catch(() => {});
   };
   const stop = () => { const el = ref.current!; fade(el, 0, 1200, () => el.pause()); setOn(false); };
