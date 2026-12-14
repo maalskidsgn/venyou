@@ -51,7 +51,7 @@ export default function Hero() {
               (die SVG hat Rand, der Schriftzug füllt 82,7 % davon → 44,6 %). */}
           <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center"
             initial={false} animate={{ opacity: logo ? 1 : 0 }} transition={{ duration: logo ? 1.6 : 0.6, ease }}>
-            <Logo className="h-auto" style={{ width: "calc(0.446 * max(100vw, 56.25vh))" }} />
+            <Logo className="h-auto" style={{ width: "calc(0.446 * max(100vw, 56.25svh))" }} />
           </motion.div>
         </>
       )}
