@@ -56,7 +56,8 @@ export default function Home() {
 
       {/* COMMUNITY */}
       <section id="community" aria-labelledby="community-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
-        <BigCross variant="accent" still className="-bottom-[36vh] left-0 hidden h-[70vh] md:block" />
+        {/* Kreuz steht still, mittig unter „Join the inner“; unten genau am Kreuzungspunkt angeschnitten, sodass nur das V zu sehen ist */}
+        <BigCross variant="accent" still alignTo="community-title" className="-bottom-[35vh] left-0 hidden h-[70vh] md:block" />
         <div className="relative grid gap-14 md:grid-cols-12">
           <Reveal className="md:col-span-6">
             <h2 id="community-title" className="headline text-6xl md:text-8xl">

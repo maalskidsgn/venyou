@@ -14,7 +14,7 @@ const indexierung = process.env.NEXT_PUBLIC_INDEXIERUNG === "1";
 
 // Adresse der Live-Seite (für Link-Vorschauen). Kann per NEXT_PUBLIC_SITE_URL überschrieben werden.
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://venyou-event.com";
-const description = "Driven by sound. Connected by people. House-Events von VENYOU in Wien und Deutschland.";
+const description = "Driven by sound. Connected by people. House events by VENYOU in Vienna and Germany.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

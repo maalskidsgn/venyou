@@ -24,8 +24,8 @@ export default function Footer() {
             </h3>
             <p className="copy mt-8 max-w-md text-lg text-muted md:text-xl"><T k="work_intro" /></p>
             <a href={`mailto:${site.contactEmail}?subject=Partnership%20VENYOU`}
-              className="label mt-10 inline-flex items-center gap-3 bg-accent px-6 py-4 text-accent-ink transition hover:bg-fg">
-              <T k="work_head" /><span className="hidden md:inline">· {site.contactEmail}</span>
+              className="label mt-10 flex w-full max-w-[22rem] items-center justify-center bg-accent px-6 py-4 text-accent-ink transition hover:bg-fg">
+              <T k="work_head" />
             </a>
           </Reveal>
           <ul className="grid gap-px self-end border-y border-line md:col-span-7">

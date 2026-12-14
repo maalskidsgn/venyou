@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Cross } from "./Logo";
-import { hero, heroDesktopPhotos, type HeroItem } from "@/lib/content";
+import { hero, heroDesktopPool, type HeroItem } from "@/lib/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const PHOTO_MS = 6000; // so lange steht ein Foto, bevor weich gewechselt wird
@@ -10,11 +10,19 @@ const VIDEO_MS = 6000; // Länge des Hero-Clips (nur Handy)
 const FADE_S = 1.6; // Dauer der Überblendung
 const ZOOM_FROM = 1.15; // Startzoom der Fotos, zoomt langsam auf 1 heraus
 
-// Hero (Inhalte: src/lib/content.ts → hero / heroDesktopPhotos)
+// Hero (Inhalte: src/lib/content.ts → hero / heroDesktopPool)
 // Desktop: Fotostreifen nebeneinander, das Foto unter der Maus wird fließend breit (Logo steht oben im Header).
 // Handy: Videos + Fotos im Wechsel, ohne großes Logo (Logo steht im Header).
 export default function Hero() {
   const [desktop, setDesktop] = useState<boolean | null>(null);
+  // Desktop: bei jedem Besuch neu gemischt, höchstens ein Foto mit Tanju
+  const [desktopPhotos] = useState<string[]>(() => {
+    const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const pick = shuffle(heroDesktopPool.crowd).slice(0, 9);
+    const t = heroDesktopPool.tanju[Math.floor(Math.random() * heroDesktopPool.tanju.length)];
+    pick.splice(1 + Math.floor(Math.random() * 8), 0, t);
+    return pick;
+  });
   // Handy: Aftermovie und Atoukolu immer zuerst, in zufälliger Reihenfolge
   const [mobileItems] = useState<HeroItem[]>(() => {
     if (typeof window === "undefined" || Math.random() < 0.5) return hero;
@@ -32,7 +40,7 @@ export default function Hero() {
   return (
     <section className="h-screen-safe relative overflow-hidden bg-bg" aria-label="VENYOU">
       <h1 className="sr-only">VENYOU – Driven by sound. Connected by people.</h1>
-      {desktop === true && <MouseStrips photos={heroDesktopPhotos} />}
+      {desktop === true && <MouseStrips photos={desktopPhotos} />}
       {desktop === false && (
         <>
           <Slideshow items={mobileItems} />

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Reveal from "./Reveal";
 import { T } from "./Locale";
 import BrandPattern from "./BrandPattern";
@@ -54,73 +54,42 @@ function Poster({ e }: { e: ArchiveEvent }) {
         <img src={e.poster} alt={`Plakat ${e.title}, ${e.date}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       </div>
       <figcaption className="mt-4">
-        <p className="label text-accent">{e.date}</p>
-        <p className="copy mt-1 text-base md:text-lg">{e.venue}</p>
+        <p className="copy text-base md:text-lg">{e.venue}</p>
         <p className="label mt-1 text-muted">{e.city}</p>
       </figcaption>
     </figure>
   );
 }
 
-// 2027: Städte, in denen VENYOU sicher wieder bzw. neu aktiv ist (true = neu)
-const nextCities: [string, boolean][] = [["Köln", true], ["Wien", false], ["Münster", false], ["Quakenbrück", false]];
+// Venues: 2026 (bisherige Locations) und die Städte für 2027
+const cities2027 = ["Cologne", "Vienna", "Münster", "Quakenbrück"];
 
 function PriorVenues({ venues }: { venues: Venue[] }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const float = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
-
-  // Foto folgt dem Mauszeiger mit leichter Verzögerung (nur Desktop)
-  useEffect(() => {
-    const el = wrap.current, fl = float.current; if (!el || !fl) return;
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; };
-    const tick = () => { x += (tx - x) * 0.15; y += (ty - y) * 0.15; fl.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`; raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    el.addEventListener("pointermove", move);
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); };
-  }, []);
-
   return (
-    <div ref={wrap} className="relative mt-20 grid gap-14 md:mt-28 md:grid-cols-12 md:gap-10" onPointerLeave={() => setActive(null)}>
-      {/* Venues 2026: kleiner, ohne Trennlinien; beim Drüberfahren folgt ein Foto der Maus */}
-      <div className="md:col-span-6">
-        <Reveal><h3 className="label text-accent"><T k="venues_head" /></h3></Reveal>
-        <ul className="mt-6 space-y-2 md:space-y-1">
-          {venues.map((v, i) => (
-            <li key={v.name} onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-              className="flex items-baseline gap-4">
-              <img src={v.photo} alt="" aria-hidden="true" loading="lazy" className="h-10 w-8 shrink-0 self-center object-cover md:hidden" />
-              <span className={`copy text-2xl transition duration-500 md:text-4xl ${active === null || active === i ? "text-fg" : "text-fg/25"}`}>{v.name}</span>
-              <span className="label text-muted">{v.city}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* 2027: neue Städte */}
-      <div className="md:col-span-5 md:col-start-8">
-        <Reveal>
-          <h3 className="label text-accent"><T k="venues_next" /></h3>
-          <ul className="mt-6 space-y-2 md:space-y-1">
-            {nextCities.map(([city, isNew]) => (
-              <li key={city} className="flex items-baseline gap-4">
-                <span className="copy text-2xl md:text-4xl">{city}</span>
-                <span className={`label ${isNew ? "text-accent" : "text-muted"}`}><T k={isNew ? "tag_new" : "tag_back"} /></span>
+    <div className="relative mt-20 md:mt-28">
+      <Reveal><h3 className="headline text-5xl md:text-6xl"><T k="venues_head" /></h3></Reveal>
+      <div className="mt-10 grid gap-12 md:grid-cols-12 md:gap-10">
+        <div className="md:col-span-6">
+          <Reveal><p className="label text-accent">2026</p></Reveal>
+          <ul className="mt-5 space-y-2 md:space-y-1">
+            {venues.map((v) => (
+              <li key={v.name} className="flex items-baseline gap-4">
+                {/* Handy: kleines Foto in der Zeile */}
+                <img src={v.photo} alt="" aria-hidden="true" loading="lazy" className="h-10 w-8 shrink-0 self-center object-cover md:hidden" />
+                <span className="copy text-2xl md:text-4xl">{v.name}</span>
+                <span className="label text-muted">{v.city}</span>
               </li>
             ))}
           </ul>
-          <p className="copy mt-6 max-w-md text-base text-muted md:text-lg"><T k="venues_next_text" /></p>
-        </Reveal>
-      </div>
-
-      {/* schwebendes Foto (Desktop) */}
-      <div ref={float} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 hidden md:block">
-        {venues.map((v, i) => (
-          <img key={v.name} src={v.photo} alt="" loading="lazy"
-            className="absolute left-0 top-0 h-[300px] w-[240px] max-w-none object-cover transition duration-500"
-            style={{ opacity: active === i ? 1 : 0, transform: `translate(-50%, -50%) scale(${active === i ? 1 : 0.9})` }} />
-        ))}
+        </div>
+        <div className="md:col-span-5 md:col-start-8">
+          <Reveal>
+            <p className="label text-accent"><T k="venues_next" /></p>
+            <ul className="mt-5 space-y-2 md:space-y-1">
+              {cities2027.map((c) => <li key={c} className="copy text-2xl md:text-4xl">{c}</li>)}
+            </ul>
+          </Reveal>
+        </div>
       </div>
     </div>
   );
