@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Logo, Cross } from "./Logo";
+import { Cross } from "./Logo";
 import { hero, heroDesktopPhotos, type HeroItem } from "@/lib/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -12,9 +12,14 @@ const ZOOM_FROM = 1.15; // Startzoom der Fotos, zoomt langsam auf 1 heraus
 
 // Hero (Inhalte: src/lib/content.ts → hero / heroDesktopPhotos)
 // Desktop: Fotostreifen nebeneinander, das Foto unter der Maus wird fließend breit (Logo steht oben im Header).
-// Handy: Video + Fotos im Wechsel, mit großem Logo.
+// Handy: Videos + Fotos im Wechsel, ohne großes Logo (Logo steht im Header).
 export default function Hero() {
   const [desktop, setDesktop] = useState<boolean | null>(null);
+  // Handy: Aftermovie und Atoukolu immer zuerst, in zufälliger Reihenfolge
+  const [mobileItems] = useState<HeroItem[]>(() => {
+    if (typeof window === "undefined" || Math.random() < 0.5) return hero;
+    return [hero[1], hero[0], ...hero.slice(2)];
+  });
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -30,13 +35,8 @@ export default function Hero() {
       {desktop === true && <MouseStrips photos={heroDesktopPhotos} />}
       {desktop === false && (
         <>
-          <Slideshow items={hero} />
+          <Slideshow items={mobileItems} />
           <div className="hero-shade pointer-events-none absolute inset-0" />
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.6, ease }}>
-              <Logo className="w-[70vw]" />
-            </motion.div>
-          </div>
         </>
       )}
       <Cross variant="accent" className="pointer-events-none absolute bottom-10 right-6 z-10 h-10 w-auto md:right-12 md:h-12" />
@@ -98,7 +98,7 @@ function Slideshow({ items, startDelay = 0 }: { items: HeroItem[]; startDelay?: 
     if (upcoming.type === "image") new Image().src = upcoming.src;
     else new Image().src = upcoming.poster; // Standbild des nächsten Videos vorladen
     // Fester Takt, damit es auch weiterläuft, wenn der Browser Autoplay blockiert
-    const wait = (item.type === "video" ? VIDEO_MS : PHOTO_MS) + (i === 0 ? startDelay : 0);
+    const wait = (item.type === "video" ? item.ms ?? VIDEO_MS : PHOTO_MS) + (i === 0 ? startDelay : 0);
     const id = setTimeout(() => setI((cur) => cur + 1), wait);
     return () => clearTimeout(id);
   }, [i, items.length, item.type, startDelay]);

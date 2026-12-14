@@ -12,14 +12,15 @@ export type Media =
 // poster = Standbild, falls der Browser das Video nicht automatisch startet.
 export type HeroItem =
   | { type: "image"; src: string; position?: string }
-  | { type: "video"; src: string; poster: string };
+  | { type: "video"; src: string; poster: string; ms?: number }; // ms = Anzeigedauer (sonst 6 s)
 
+// Die ersten beiden (Aftermovie Velo, Atoukolu) laufen immer zuerst, ihre Reihenfolge ist bei jedem Besuch zufällig.
 export const hero: HeroItem[] = [
+  { type: "video", src: "/content/hero/hero-aftermovie-velo.mp4", poster: "/content/hero/hero-aftermovie-velo.webp", ms: 9000 },
   { type: "video", src: "/content/hero/hero-atoukolu.mp4", poster: "/content/hero/hero-atoukolu.webp" },
   { type: "image", src: "/content/fotos/venyouhotelvelo-54.webp" },
-  { type: "video", src: "/content/hero/hero-crowd-donaukanal.mp4", poster: "/content/hero/hero-crowd-donaukanal.webp" },
-  { type: "image", src: "/content/fotos/venyouhotelvelo-47.webp" },
   { type: "video", src: "/content/hero/hero-crowd-hands.mp4", poster: "/content/hero/hero-crowd-hands.webp" },
+  { type: "image", src: "/content/fotos/venyouhotelvelo-47.webp" },
 ];
 
 // Desktop-Hero: Fotostreifen nebeneinander, das Foto unter der Maus wird fließend breit (dunkle Fotos, ähnliches Grading).
