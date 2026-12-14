@@ -56,7 +56,7 @@ export default function Home() {
 
       {/* COMMUNITY */}
       <section id="community" aria-labelledby="community-title" className="relative scroll-mt-20 overflow-hidden border-t border-line px-6 py-24 md:px-12 md:py-36">
-        <BigCross variant="accent" className="-bottom-[34vh] left-[4vw] hidden h-[70vh] md:block" scroll={140} />
+        <BigCross variant="accent" className="-bottom-[34vh] left-[4vw] hidden h-[70vh] md:block" scroll={280} />
         <div className="relative grid gap-14 md:grid-cols-12">
           <Reveal className="md:col-span-6">
             <h2 id="community-title" className="headline text-6xl md:text-8xl">

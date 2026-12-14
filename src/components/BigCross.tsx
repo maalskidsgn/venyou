@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 // Großes Kreuz wie auf den Event-Flyern: riesig, nur teilweise im Bild (von der Kante angeschnitten).
 // variant "white" = komplett weiß, "accent" = offizielles Gelb-Weiß-Kreuz.
 // Bewegt sich beim Scrollen (Parallaxe) und leicht mit der Maus.
-export default function BigCross({ variant = "white", className = "", scroll = 120, mouse = 30 }: {
+export default function BigCross({ variant = "white", className = "", scroll = 240, mouse = 36 }: {
   variant?: "white" | "accent"; className?: string; scroll?: number; mouse?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export default function BigCross({ variant = "white", className = "", scroll = 1
   return (
     <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute select-none will-change-transform ${className}`}>
       <img src={variant === "white" ? "/brand/cross-white-v.svg" : "/brand/cross-accent-v.svg"} alt=""
-        className="grain block h-full w-auto max-w-none" draggable={false} />
+        className="block h-full w-auto max-w-none" draggable={false} />
     </div>
   );
 }
