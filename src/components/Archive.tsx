@@ -13,7 +13,7 @@ export default function Archive({ events }: { events: ArchiveEvent[] }) {
       <BrandPattern className="-right-[30vw] top-1/2 -mt-[9.2vw] hidden w-[60vw] opacity-90 lg:block" rotate={90} strength={40} lockX />
       <div className="relative">
         <Reveal>
-          <h2 id="events-title" className="headline text-6xl text-accent md:text-8xl"><T k="archive_head" /></h2>
+          <h2 id="events-title" className="headline text-6xl md:text-8xl"><T k="archive_head" /></h2>
           <p className="copy mt-6 max-w-xl text-lg text-muted md:text-xl"><T k="archive_intro" /></p>
         </Reveal>
         <ul className="mt-14 grid grid-cols-2 gap-4 md:mt-20 md:grid-cols-4 md:gap-6 lg:max-w-[76%]">
