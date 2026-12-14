@@ -11,7 +11,7 @@ const ASKED = "venyou-sound-asked"; // pro Besuch (Tab) nur einmal fragen
 
 // Lautstärke über Web Audio (GainNode), damit die Fades auch auf dem iPhone funktionieren
 // (iOS Safari erlaubt kein el.volume). Fallback: el.volume.
-type Vol = { get: () => number; set: (v: number) => void };
+type Vol = { set: (v: number) => void; ramp: (to: number, ms: number) => void };
 const gains = new WeakMap<HTMLAudioElement, Vol>();
 function vol(el: HTMLAudioElement): Vol {
   let v = gains.get(el);
@@ -22,23 +22,36 @@ function vol(el: HTMLAudioElement): Vol {
     const g = ctx.createGain();
     ctx.createMediaElementSource(el).connect(g).connect(ctx.destination);
     el.volume = 1;
-    v = { get: () => g.gain.value, set: (x) => { if (ctx.state === "suspended") ctx.resume(); g.gain.value = x; } };
+    const wake = () => { if (ctx.state === "suspended") ctx.resume(); };
+    v = {
+      set: (x) => { wake(); g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(x, ctx.currentTime); },
+      // läuft auf der Audio-Uhr, also auch weich, wenn der Tab im Hintergrund ist
+      ramp: (to, ms) => {
+        wake(); const now = ctx.currentTime;
+        g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.linearRampToValueAtTime(to, now + ms / 1000);
+      },
+    };
   } catch {
-    v = { get: () => el.volume, set: (x) => { el.volume = x; } };
+    v = {
+      set: (x) => { el.volume = x; },
+      ramp: (to, ms) => {
+        const from = el.volume, start = performance.now();
+        const id = setInterval(() => {
+          const p = Math.min(1, (performance.now() - start) / ms);
+          el.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+          if (p >= 1) clearInterval(id);
+        }, 50);
+      },
+    };
   }
   gains.set(el, v);
   return v;
 }
 
 function fade(el: HTMLAudioElement, to: number, ms: number, done?: () => void) {
-  const v = vol(el);
-  const from = v.get(); const start = performance.now();
-  const step = (t: number) => {
-    const p = Math.min(1, (t - start) / ms); const e = 1 - Math.pow(1 - p, 3);
-    v.set(Math.max(0, Math.min(1, from + (to - from) * e)));
-    if (p < 1) requestAnimationFrame(step); else done?.();
-  };
-  requestAnimationFrame(step);
+  vol(el).ramp(to, ms);
+  if (done) setTimeout(done, ms);
 }
 
 // Musik: läuft NICHT automatisch. Beim Öffnen fragt ein kleines Fenster mittig im Hero
@@ -47,6 +60,7 @@ function fade(el: HTMLAudioElement, to: number, ms: number, done?: () => void) {
 export default function SoundToggle() {
   const ref = useRef<HTMLAudioElement>(null);
   const looping = useRef(false);
+  const want = useRef(false); // aktueller Wunsch (gegen verspätete Pausen nach schnellem Umschalten)
   const [ask, setAsk] = useState(false);
   const [onTop, setOnTop] = useState(true);
   const [used, setUsed] = useState(false); // Musik wurde einmal eingeschaltet → kleiner Schalter bleibt
@@ -74,7 +88,7 @@ export default function SoundToggle() {
         looping.current = true;
         fade(el, 0, FADE_OUT_S * 1000, () => {
           el.currentTime = start;
-          if (!el.paused) fade(el, VOLUME, FADE_IN_MS);
+          if (!el.paused && want.current) fade(el, VOLUME, FADE_IN_MS);
           looping.current = false;
         });
       }
@@ -90,10 +104,11 @@ export default function SoundToggle() {
   const play = () => {
     const el = ref.current!;
     if (el.currentTime < (track.start ?? 0)) el.currentTime = track.start ?? 0;
+    want.current = true;
     vol(el).set(0);
     el.play().then(() => { setOn(true); setUsed(true); fade(el, VOLUME, FADE_IN_MS); }).catch(() => {});
   };
-  const stop = () => { const el = ref.current!; fade(el, 0, 1200, () => el.pause()); setOn(false); };
+  const stop = () => { const el = ref.current!; want.current = false; fade(el, 0, 1200, () => { if (!want.current) el.pause(); }); setOn(false); };
 
   return (
     <>
